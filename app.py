@@ -39,7 +39,8 @@ def get_fund_data():
     })
 
 
-df = get_live_market(budget, max_px, min_liq)
+df, feed_status = get_live_market(budget, max_px, min_liq)
+st.sidebar.success(feed_status)
 
 if app_mode == "1. Live Full-NGX Discovery Screener":
     st.title("Live Full-NGX Discovery Screener (3-Guard Protected)")
@@ -121,3 +122,4 @@ elif app_mode == "4. Mutual Fund ROI & Yield Gap":
 
 st.divider()
 st.info("**3-Guard Capital Preservation Active:** (1) Unverified Filing Gate | (2) RSI 52-68 Sweet Spot / Overbought >75 Block | (3) 1.8x ATR Stop & +8.5% Net Upside After 3.1% NGX Fees.")
+

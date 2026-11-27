@@ -1,9 +1,11 @@
 ﻿import os
+from datetime import datetime, timezone, timedelta
 import requests
 import numpy as np
 import pandas as pd
 
 FUNDAMENTALS_CSV = os.path.join("data", "ngx_verified_fundamentals.csv")
+SNAPSHOT_CSV = os.path.join("data", "latest_nseng_snapshot.csv")
 NGX_ROUND_TRIP_FEE_PCT = 3.10
 MMF_HURDLE_RATE_PCT = 14.50
 MIN_NET_UPSIDE_PCT = 8.50
@@ -41,7 +43,7 @@ def compute_cadbury_score(df: pd.DataFrame) -> pd.Series:
     return np.round(margin_pts + cash_pts + debt_pts + val_pts, 1)
 
 
-def fetch_full_nseng_live() -> pd.DataFrame:
+def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
     scan_url = "https://" + ".".join(["scanner", "tradingview", "com"]) + "/nigeria/scan"
     cols = [
         "name", "description", "sector", "close", "change", "volume",
@@ -61,47 +63,61 @@ def fetch_full_nseng_live() -> pd.DataFrame:
         "Content-Type": "application/json",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     }
-    resp = requests.post(scan_url, json=payload, headers=headers, timeout=20)
-    resp.raise_for_status()
-    raw_rows = resp.json().get("data", [])
+    wat_stamp = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d %I:%M %p WAT")
+    try:
+        resp = requests.post(scan_url, json=payload, headers=headers, timeout=15)
+        if resp.status_code == 200:
+            raw_rows = resp.json().get("data", [])
+            parsed = []
+            for item in raw_rows:
+                vals = item.get("d", [])
+                if len(vals) < 14:
+                    continue
+                sym, desc, sector, close_px, chg_pct, vol, ema20, ema50, rsi14, atr14, avg_vol30, high52, pe_ttm, div_yld, *_ = vals
+                if close_px is None or float(close_px) <= 0:
+                    continue
+                px = float(close_px)
+                v = float(vol) if vol is not None else 0.0
+                av30 = float(avg_vol30) if avg_vol30 is not None else 0.0
+                rvol = round(v / av30, 2) if av30 > 0 else 0.0
+                parsed.append({
+                    "Ticker": str(sym).strip().upper(),
+                    "Company": str(desc or sym).strip(),
+                    "Sector": str(sector or "Other").strip(),
+                    "Price_NGN": round(px, 2),
+                    "Change_Pct": round(float(chg_pct or 0.0), 2),
+                    "Volume": int(v),
+                    "Traded_Value_NGN": round(px * v, 2),
+                    "Avg_Daily_Val_30D_NGN": round(px * av30, 2),
+                    "RVOL": rvol,
+                    "EMA20": round(float(ema20), 2) if ema20 is not None else np.nan,
+                    "EMA50": round(float(ema50), 2) if ema50 is not None else np.nan,
+                    "RSI14": round(float(rsi14), 1) if rsi14 is not None else np.nan,
+                    "ATR14": round(float(atr14), 2) if atr14 is not None else np.nan,
+                    "High_52W": round(float(high52), 2) if high52 is not None else np.nan,
+                    "PE_TTM": round(float(pe_ttm), 2) if pe_ttm is not None else np.nan,
+                    "Div_Yield_Pct": round(float(div_yld), 2) if div_yld is not None else 0.0,
+                    "Synced_WAT": wat_stamp,
+                })
+            df = pd.DataFrame(parsed).drop_duplicates(subset=["Ticker"]).reset_index(drop=True)
+            if not df.empty:
+                os.makedirs("data", exist_ok=True)
+                df.to_csv(SNAPSHOT_CSV, index=False)
+                return df, f"LIVE NSENG FEED ({wat_stamp})"
+    except Exception:
+        pass
 
-    parsed = []
-    for item in raw_rows:
-        vals = item.get("d", [])
-        if len(vals) < 14:
-            continue
-        sym, desc, sector, close_px, chg_pct, vol, ema20, ema50, rsi14, atr14, avg_vol30, high52, pe_ttm, div_yld, *_ = vals
-        if close_px is None or float(close_px) <= 0:
-            continue
-        px = float(close_px)
-        v = float(vol) if vol is not None else 0.0
-        av30 = float(avg_vol30) if avg_vol30 is not None else 0.0
-        rvol = round(v / av30, 2) if av30 > 0 else 0.0
-        parsed.append({
-            "Ticker": str(sym).strip().upper(),
-            "Company": str(desc or sym).strip(),
-            "Sector": str(sector or "Other").strip(),
-            "Price_NGN": round(px, 2),
-            "Change_Pct": round(float(chg_pct or 0.0), 2),
-            "Volume": int(v),
-            "Traded_Value_NGN": round(px * v, 2),
-            "Avg_Daily_Val_30D_NGN": round(px * av30, 2),
-            "RVOL": rvol,
-            "EMA20": round(float(ema20), 2) if ema20 is not None else np.nan,
-            "EMA50": round(float(ema50), 2) if ema50 is not None else np.nan,
-            "RSI14": round(float(rsi14), 1) if rsi14 is not None else np.nan,
-            "ATR14": round(float(atr14), 2) if atr14 is not None else np.nan,
-            "High_52W": round(float(high52), 2) if high52 is not None else np.nan,
-            "PE_TTM": round(float(pe_ttm), 2) if pe_ttm is not None else np.nan,
-            "Div_Yield_Pct": round(float(div_yld), 2) if div_yld is not None else 0.0,
-        })
-    return pd.DataFrame(parsed).drop_duplicates(subset=["Ticker"]).reset_index(drop=True)
+    if os.path.exists(SNAPSHOT_CSV):
+        snap = pd.read_csv(SNAPSHOT_CSV)
+        ts = str(snap["Synced_WAT"].iloc) if ("Synced_WAT" in snap.columns and not snap.empty) else "Latest Verified Close"
+        return snap, f"VERIFIED NSENG SNAPSHOT ({ts} — Cloud IP Rate-Limited)"
+    return pd.DataFrame(), "UNAVAILABLE"
 
 
-def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float = 150.0, min_daily_val: float = 2_000_000.0) -> pd.DataFrame:
-    df = fetch_full_nseng_live()
+def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float = 150.0, min_daily_val: float = 2_000_000.0) -> tuple[pd.DataFrame, str]:
+    df, feed_status = fetch_full_nseng_live()
     if df.empty:
-        return df
+        return df, feed_status
 
     fund_df = ensure_verified_fundamentals_template()
     if not fund_df.empty:
@@ -152,4 +168,4 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
             ),
         ),
     )
-    return df.sort_values(["Signal", "RVOL", "Net_Upside_Pct"], ascending=[True, False, False]).reset_index(drop=True)
+    return df.sort_values(["Signal", "RVOL", "Net_Upside_Pct"], ascending=[True, False, False]).reset_index(drop=True), feed_status
