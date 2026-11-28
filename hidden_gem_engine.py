@@ -98,7 +98,7 @@ def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
 
     if os.path.exists(SNAPSHOT_CSV):
         snap = pd.read_csv(SNAPSHOT_CSV)
-        ts = str(snap["Synced_WAT"].iloc) if ("Synced_WAT" in snap.columns and not snap.empty) else "Latest Verified Close"
+        ts = str(next(iter(snap["Synced_WAT"]), "Latest Verified Close")) if ("Synced_WAT" in snap.columns and not snap.empty) else "Latest Verified Close"
         return snap, f"VERIFIED AUTO-SNAPSHOT ({ts})"
     return pd.DataFrame(), "UNAVAILABLE"
 
@@ -163,3 +163,4 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
         ),
     )
     return df.sort_values(["Signal", "Cadbury_Score", "RVOL"], ascending=[True, False, False]).reset_index(drop=True), feed_status
+

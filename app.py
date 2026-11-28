@@ -50,7 +50,7 @@ if app_mode == "1. Automated Monday Pre-List Screener":
         k1.metric("Live NSENG Equities", f"{len(df)}", "100% Auto-Extracted")
         k2.metric("Auto-Verified Buy Ready", f"{len(ready)}", "Fundamentals + Technicals Pass")
         k3.metric("Blocked Overbought", f"{len(blocked_ob)}", "RSI > 75 Blocked")
-        k4.metric("Top Pick", ready["Ticker"].iloc if not ready.empty else "NONE", f"Cadbury Score {ready['Cadbury_Score'].iloc}/100" if not ready.empty else "")
+        k4.metric("Top Pick", next(iter(ready["Ticker"]), "NONE") if not ready.empty else "NONE", f"Cadbury Score {next(iter(ready['Cadbury_Score']), 0.0)}/100" if not ready.empty else "")
 
         cols = ["Ticker", "Company", "Sector", "Price_NGN", "Limit_Buy_NGN", "Stop_Loss_NGN", "Target_2R_NGN", "Net_Upside_Pct", "RVOL", "RSI14", "Rev_YoY_Pct", "Op_Margin_Pct", "ROE_Pct", "Debt_to_Equity", "Cadbury_Score", "Shares_For_Budget", "Signal"]
         st.subheader("Ready-to-Execute CardinalStone Limit Orders (100% Automated Audit)")
@@ -87,3 +87,4 @@ elif app_mode == "4. Mutual Fund ROI & Yield Gap":
     fig_fund = px.scatter(df_funds, x="Fund Name", y="Annual_ROI_%", size="Annual_ROI_%", color="Fund Category", title="Mutual Fund Annual Yields vs. Risk Category")
     st.plotly_chart(fig_fund, width="stretch")
     st.dataframe(df_funds, width="stretch")
+
