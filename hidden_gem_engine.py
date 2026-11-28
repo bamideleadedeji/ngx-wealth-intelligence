@@ -154,7 +154,7 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
                             np.where(
                                 rsi_sweet & (df["RVOL"] >= 1.3) & (df["Cadbury_Score"] >= 55.0),
                                 "1. AUTO-VERIFIED BREAKOUT BUY",
-                                "2. AUTO-VERIFIED SWEET-SPOT BUY",
+                                np.where(rsi_sweet, "2. AUTO-VERIFIED SWEET-SPOT BUY", "3. LATE-MOMENTUM WATCHLIST (RSI 68-75)"),
                             ),
                         ),
                     ),
