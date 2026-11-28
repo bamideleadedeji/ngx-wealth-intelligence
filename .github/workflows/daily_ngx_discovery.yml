@@ -1,0 +1,31 @@
+﻿name: Daily NGX Discovery Scan & Email Alert
+
+on:
+  schedule:
+    - cron: '30 15 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan-and-email:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Run Daily NSENG Scan & Dispatch Email
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_TO: ${{ secrets.GMAIL_TO }}
+        run: python daily_discovery_email.py
+      - name: Commit Updated NSENG Snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add data/latest_nseng_snapshot.csv
+          git diff --cached --quiet || (git commit -m "chore(data): daily Mon-Fri NSENG snapshot refresh" && git push)
