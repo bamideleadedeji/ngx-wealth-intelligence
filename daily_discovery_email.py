@@ -31,7 +31,7 @@ def run_daily_discovery():
 
     g_user = os.getenv("GMAIL_USER", "").strip()
     g_pass = os.getenv("GMAIL_APP_PASSWORD", "").strip()
-    g_to = os.getenv("GMAIL_TO", g_user).strip()
+    g_to = (os.getenv("GMAIL_TO") or g_user).strip()
     if not g_user or not g_pass:
         print("GMAIL secrets not set in repo; snapshot updated without email.")
         return
