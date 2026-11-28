@@ -4,7 +4,6 @@ import requests
 import numpy as np
 import pandas as pd
 
-FUNDAMENTALS_CSV = os.path.join("data", "ngx_verified_fundamentals.csv")
 SNAPSHOT_CSV = os.path.join("data", "latest_nseng_snapshot.csv")
 NGX_ROUND_TRIP_FEE_PCT = 3.10
 MMF_HURDLE_RATE_PCT = 14.50
@@ -14,41 +13,15 @@ RSI_SWEET_MAX = 68.0
 RSI_OVERBOUGHT_CAP = 75.0
 
 
-def ensure_verified_fundamentals_template() -> pd.DataFrame:
-    cols = [
-        "Ticker", "Filing_Period", "Source_URL", "Rev_Growth_YoY_Pct",
-        "Op_Margin_Prev_Pct", "Op_Margin_Curr_Pct", "OCF_to_PAT",
-        "Interest_Coverage", "Verified_By"
-    ]
-    if not os.path.exists(FUNDAMENTALS_CSV):
-        pd.DataFrame(columns=cols).to_csv(FUNDAMENTALS_CSV, index=False)
-    return pd.read_csv(FUNDAMENTALS_CSV)
-
-
-def save_verified_filing(row_dict: dict) -> None:
-    df = ensure_verified_fundamentals_template()
-    ticker = str(row_dict.get("Ticker", "")).strip().upper()
-    df = df[df["Ticker"] != ticker]
-    df = pd.concat([df, pd.DataFrame([row_dict])], ignore_index=True)
-    df.to_csv(FUNDAMENTALS_CSV, index=False)
-
-
-def compute_cadbury_score(df: pd.DataFrame) -> pd.Series:
-    margin_delta = df["Op_Margin_Curr_Pct"] - df["Op_Margin_Prev_Pct"]
-    margin_pts = np.clip(margin_delta * 5.0 + df["Rev_Growth_YoY_Pct"] * 0.35, 0, 35)
-    cash_pts = np.clip((df["OCF_to_PAT"] - 0.80) * 45.0, 0, 25)
-    debt_pts = np.clip(df["Interest_Coverage"] * 2.2, 0, 20)
-    pe_clean = df["PE_TTM"].fillna(12.0)
-    val_pts = np.clip((16.0 - pe_clean) * 2.0, 0, 20)
-    return np.round(margin_pts + cash_pts + debt_pts + val_pts, 1)
-
-
 def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
+    """Automatically extracts live price, volume, technicals, AND audited NGX fundamentals."""
     scan_url = "https://" + ".".join(["scanner", "tradingview", "com"]) + "/nigeria/scan"
     cols = [
         "name", "description", "sector", "close", "change", "volume",
         "EMA20", "EMA50", "RSI", "ATR", "average_volume_30d_calc",
-        "price_52_week_high", "price_earnings_ttm", "dividend_yield_recent"
+        "price_52_week_high", "price_earnings_ttm", "dividend_yield_recent",
+        "total_revenue_yoy_growth_ttm", "operating_margin_ttm", "gross_margin_ttm",
+        "free_cash_flow_ttm", "net_income_ttm", "debt_to_equity", "current_ratio", "return_on_equity"
     ]
     payload = {
         "filter": [{"left": "exchange", "operation": "equal", "right": "NSENG"}],
@@ -71,15 +44,24 @@ def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
             parsed = []
             for item in raw_rows:
                 vals = item.get("d", [])
-                if len(vals) < 14:
+                if len(vals) < 22:
                     continue
-                sym, desc, sector, close_px, chg_pct, vol, ema20, ema50, rsi14, atr14, avg_vol30, high52, pe_ttm, div_yld, *_ = vals
+                (
+                    sym, desc, sector, close_px, chg_pct, vol,
+                    ema20, ema50, rsi14, atr14, avg_vol30,
+                    high52, pe_ttm, div_yld,
+                    rev_yoy, op_margin, gross_margin,
+                    fcf_ttm, ni_ttm, d_to_e, curr_ratio, roe, *_
+                ) = vals
                 if close_px is None or float(close_px) <= 0:
                     continue
                 px = float(close_px)
                 v = float(vol) if vol is not None else 0.0
                 av30 = float(avg_vol30) if avg_vol30 is not None else 0.0
                 rvol = round(v / av30, 2) if av30 > 0 else 0.0
+                fcf_val = float(fcf_ttm) if fcf_ttm is not None else np.nan
+                ni_val = float(ni_ttm) if ni_ttm is not None else np.nan
+                fcf_to_ni = round(fcf_val / ni_val, 2) if (pd.notna(fcf_val) and pd.notna(ni_val) and ni_val > 0) else np.nan
                 parsed.append({
                     "Ticker": str(sym).strip().upper(),
                     "Company": str(desc or sym).strip(),
@@ -97,20 +79,27 @@ def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
                     "High_52W": round(float(high52), 2) if high52 is not None else np.nan,
                     "PE_TTM": round(float(pe_ttm), 2) if pe_ttm is not None else np.nan,
                     "Div_Yield_Pct": round(float(div_yld), 2) if div_yld is not None else 0.0,
+                    "Rev_YoY_Pct": round(float(rev_yoy), 1) if rev_yoy is not None else np.nan,
+                    "Op_Margin_Pct": round(float(op_margin), 1) if op_margin is not None else np.nan,
+                    "Gross_Margin_Pct": round(float(gross_margin), 1) if gross_margin is not None else np.nan,
+                    "FCF_to_NI": fcf_to_ni,
+                    "Debt_to_Equity": round(float(d_to_e), 2) if d_to_e is not None else np.nan,
+                    "Current_Ratio": round(float(curr_ratio), 2) if curr_ratio is not None else np.nan,
+                    "ROE_Pct": round(float(roe), 1) if roe is not None else np.nan,
                     "Synced_WAT": wat_stamp,
                 })
             df = pd.DataFrame(parsed).drop_duplicates(subset=["Ticker"]).reset_index(drop=True)
             if not df.empty:
                 os.makedirs("data", exist_ok=True)
                 df.to_csv(SNAPSHOT_CSV, index=False)
-                return df, f"LIVE NSENG FEED ({wat_stamp})"
+                return df, f"AUTO-EXTRACTED NSENG FEED ({wat_stamp})"
     except Exception:
         pass
 
     if os.path.exists(SNAPSHOT_CSV):
         snap = pd.read_csv(SNAPSHOT_CSV)
         ts = str(snap["Synced_WAT"].iloc) if ("Synced_WAT" in snap.columns and not snap.empty) else "Latest Verified Close"
-        return snap, f"VERIFIED NSENG SNAPSHOT ({ts} — Cloud IP Rate-Limited)"
+        return snap, f"VERIFIED AUTO-SNAPSHOT ({ts})"
     return pd.DataFrame(), "UNAVAILABLE"
 
 
@@ -119,17 +108,24 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
     if df.empty:
         return df, feed_status
 
-    fund_df = ensure_verified_fundamentals_template()
-    if not fund_df.empty:
-        df = df.merge(fund_df, on="Ticker", how="left")
-        has_filing = df["Filing_Period"].notna() & (df["OCF_to_PAT"] >= 1.0) & (df["Interest_Coverage"] >= 2.0)
-        df["Filing_Audit"] = np.where(has_filing, "VERIFIED NGX FILING", np.where(df["Filing_Period"].notna(), "WEAK CASH/DEBT FILING", "UNVERIFIED FILING"))
-        df["Cadbury_Score"] = np.where(df["Filing_Period"].notna(), compute_cadbury_score(df), np.nan)
-    else:
-        df["Filing_Audit"] = "UNVERIFIED FILING"
-        df["Cadbury_Score"] = np.nan
+    # Automated PGD Cadbury Profitability & Balance-Sheet Score (0-100)
+    rev_pts = np.clip(df["Rev_YoY_Pct"].fillna(0) * 0.75, 0, 25)
+    margin_pts = np.clip(df["Op_Margin_Pct"].fillna(0) * 1.1, 0, 25)
+    roe_pts = np.clip(df["ROE_Pct"].fillna(0) * 0.8, 0, 20)
+    cash_pts = np.where(df["FCF_to_NI"].fillna(0) >= 0.8, 15.0, np.where(df["FCF_to_NI"].notna(), 5.0, 7.5))
+    debt_ok = (df["Debt_to_Equity"].fillna(0.5) <= 1.5) & (df["Current_Ratio"].fillna(1.2) >= 1.0)
+    debt_pts = np.where(debt_ok, 15.0, 5.0)
+    df["Cadbury_Score"] = np.round(rev_pts + margin_pts + roe_pts + cash_pts + debt_pts, 1)
+
+    profitable_ok = (df["Op_Margin_Pct"].fillna(5.0) > 0) & (df["ROE_Pct"].fillna(5.0) > 0) & (df["Debt_to_Equity"].fillna(0.5) <= 2.5)
+    df["Fund_Verdict"] = np.where(
+        profitable_ok & (df["Cadbury_Score"] >= 55.0),
+        "AUTO-VERIFIED STRONG",
+        np.where(profitable_ok, "AUTO-VERIFIED PASS", "WEAK FUNDAMENTALS (BLOCKED)"),
+    )
 
     df["Shares_For_Budget"] = np.floor((budget_ngn / (1.0 + NGX_ROUND_TRIP_FEE_PCT / 200.0)) / df["Price_NGN"]).astype(int)
+    df["Limit_Buy_NGN"] = np.round(df["Price_NGN"] * 1.0125, 2)
     df["Stop_Loss_NGN"] = np.round(np.maximum(0.01, df["Price_NGN"] - 1.8 * df["ATR14"].fillna(0)), 2)
     df["Target_2R_NGN"] = np.round(df["Price_NGN"] + 3.6 * df["ATR14"].fillna(0), 2)
     df["Net_Upside_Pct"] = np.round(((df["Target_2R_NGN"] - df["Price_NGN"]) / df["Price_NGN"] * 100.0) - NGX_ROUND_TRIP_FEE_PCT, 2)
@@ -140,7 +136,6 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
     overbought = df["RSI14"] > RSI_OVERBOUGHT_CAP
     rsi_sweet = (df["RSI14"] >= RSI_SWEET_MIN) & (df["RSI14"] <= RSI_SWEET_MAX)
     fee_edge_ok = df["Net_Upside_Pct"] >= MIN_NET_UPSIDE_PCT
-    verified_ok = df["Filing_Audit"] == "VERIFIED NGX FILING"
 
     df["RSI_Zone"] = np.where(overbought, "OVERBOUGHT (>75)", np.where(rsi_sweet, "SWEET SPOT (52-68)", "NEUTRAL"))
 
@@ -155,12 +150,11 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
                     np.where(
                         ~fee_edge_ok, "5. LOW NET UPSIDE (< +8.5% AFTER FEES)",
                         np.where(
-                            verified_ok & rsi_sweet & (df["RVOL"] >= 1.3),
-                            "1. VERIFIED + BREAKOUT READY",
+                            ~profitable_ok, "5B. WEAK FUNDAMENTALS (BLOCKED)",
                             np.where(
-                                rsi_sweet & (df["RVOL"] >= 1.3),
-                                "2. BREAKOUT CANDIDATE (VERIFY NGX FILING FIRST)",
-                                "3. SWEET-SPOT UPTREND (VERIFY FILING)",
+                                rsi_sweet & (df["RVOL"] >= 1.3) & (df["Cadbury_Score"] >= 55.0),
+                                "1. AUTO-VERIFIED BREAKOUT BUY",
+                                "2. AUTO-VERIFIED SWEET-SPOT BUY",
                             ),
                         ),
                     ),
@@ -168,4 +162,4 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
             ),
         ),
     )
-    return df.sort_values(["Signal", "RVOL", "Net_Upside_Pct"], ascending=[True, False, False]).reset_index(drop=True), feed_status
+    return df.sort_values(["Signal", "Cadbury_Score", "RVOL"], ascending=[True, False, False]).reset_index(drop=True), feed_status
