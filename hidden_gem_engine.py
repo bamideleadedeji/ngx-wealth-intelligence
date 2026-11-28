@@ -98,7 +98,7 @@ def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
 
     if os.path.exists(SNAPSHOT_CSV):
         snap = pd.read_csv(SNAPSHOT_CSV)
-        ts = str(next(iter(snap["Synced_WAT"]), "Latest Verified Close")) if ("Synced_WAT" in snap.columns and not snap.empty) else "Latest Verified Close"
+        ts = next(iter(snap["Synced_WAT"]), "Latest Verified Close") if ("Synced_WAT" in snap.columns and not snap.empty) else "Latest Verified Close"
         return snap, f"VERIFIED AUTO-SNAPSHOT ({ts})"
     return pd.DataFrame(), "UNAVAILABLE"
 
@@ -108,20 +108,30 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
     if df.empty:
         return df, feed_status
 
-    # Automated PGD Cadbury Profitability & Balance-Sheet Score (0-100)
+    # Automated PGD Cadbury Profitability & Free Cash Flow Quality Score (0-100)
     rev_pts = np.clip(df["Rev_YoY_Pct"].fillna(0) * 0.75, 0, 25)
     margin_pts = np.clip(df["Op_Margin_Pct"].fillna(0) * 1.1, 0, 25)
     roe_pts = np.clip(df["ROE_Pct"].fillna(0) * 0.8, 0, 20)
-    cash_pts = np.where(df["FCF_to_NI"].fillna(0) >= 0.8, 15.0, np.where(df["FCF_to_NI"].notna(), 5.0, 7.5))
+
+    cash_burn = df["FCF_to_NI"].notna() & (df["FCF_to_NI"] < 0)
+    cash_pts = np.where(
+        cash_burn, -15.0,
+        np.where(df["FCF_to_NI"].fillna(0) >= 0.80, 15.0, np.where(df["FCF_to_NI"].notna(), 5.0, 7.5)),
+    )
     debt_ok = (df["Debt_to_Equity"].fillna(0.5) <= 1.5) & (df["Current_Ratio"].fillna(1.2) >= 1.0)
     debt_pts = np.where(debt_ok, 15.0, 5.0)
-    df["Cadbury_Score"] = np.round(rev_pts + margin_pts + roe_pts + cash_pts + debt_pts, 1)
+    df["Cadbury_Score"] = np.round(np.clip(rev_pts + margin_pts + roe_pts + cash_pts + debt_pts, 0, 100), 1)
 
-    profitable_ok = (df["Op_Margin_Pct"].fillna(5.0) > 0) & (df["ROE_Pct"].fillna(5.0) > 0) & (df["Debt_to_Equity"].fillna(0.5) <= 2.5)
+    profitable_ok = (
+        (df["Op_Margin_Pct"].fillna(5.0) > 0)
+        & (df["ROE_Pct"].fillna(5.0) > 0)
+        & (df["Debt_to_Equity"].fillna(0.5) <= 2.5)
+        & (~cash_burn)
+    )
     df["Fund_Verdict"] = np.where(
-        profitable_ok & (df["Cadbury_Score"] >= 55.0),
-        "AUTO-VERIFIED STRONG",
-        np.where(profitable_ok, "AUTO-VERIFIED PASS", "WEAK FUNDAMENTALS (BLOCKED)"),
+        cash_burn, "CASH BURN (FCF < 0 — BLOCKED)",
+        np.where(profitable_ok & (df["Cadbury_Score"] >= 55.0), "AUTO-VERIFIED STRONG",
+                 np.where(profitable_ok, "AUTO-VERIFIED PASS", "WEAK FUNDAMENTALS (BLOCKED)")),
     )
 
     df["Shares_For_Budget"] = np.floor((budget_ngn / (1.0 + NGX_ROUND_TRIP_FEE_PCT / 200.0)) / df["Price_NGN"]).astype(int)
@@ -150,11 +160,14 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
                     np.where(
                         ~fee_edge_ok, "5. LOW NET UPSIDE (< +8.5% AFTER FEES)",
                         np.where(
-                            ~profitable_ok, "5B. WEAK FUNDAMENTALS (BLOCKED)",
+                            cash_burn, "5A. CASH BURN (FCF < 0 — BLOCKED)",
                             np.where(
-                                rsi_sweet & (df["RVOL"] >= 1.3) & (df["Cadbury_Score"] >= 55.0),
-                                "1. AUTO-VERIFIED BREAKOUT BUY",
-                                np.where(rsi_sweet, "2. AUTO-VERIFIED SWEET-SPOT BUY", "3. LATE-MOMENTUM WATCHLIST (RSI 68-75)"),
+                                ~profitable_ok, "5B. WEAK FUNDAMENTALS (BLOCKED)",
+                                np.where(
+                                    rsi_sweet & (df["RVOL"] >= 1.3) & (df["Cadbury_Score"] >= 55.0),
+                                    "1. AUTO-VERIFIED BREAKOUT BUY",
+                                    np.where(rsi_sweet, "2. AUTO-VERIFIED SWEET-SPOT BUY", "3. LATE-MOMENTUM WATCHLIST (RSI 68-75)"),
+                                ),
                             ),
                         ),
                     ),
@@ -163,4 +176,3 @@ def build_engine_room_table(budget_ngn: float = 15000.0, max_share_price: float 
         ),
     )
     return df.sort_values(["Signal", "Cadbury_Score", "RVOL"], ascending=[True, False, False]).reset_index(drop=True), feed_status
-
