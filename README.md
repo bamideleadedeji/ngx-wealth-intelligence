@@ -1,5 +1,9 @@
-﻿# Nigeria Wealth Intelligence Suite (CardinalStone Engine Room)
-Live NGX equity discovery & wealth intelligence platform scanning 130+ NSENG stocks in real time with zero hardcoded metrics.
-- **3-Guard Capital Preservation:** (1) Verified NGX Filing Gate, (2) RSI(14) 52-68 Sweet-Spot / Overbought >75 Block, (3) 1.8x ATR Stop-Loss & +8.5% Net Upside after 3.1% NGX round-trip fees.
-- **PGD Cadbury Verified Filing Ledger:** Digitized fundamental profitability & cash-conversion audit model.
-- **Elite 20 & Mutual Fund Yield Gap:** Live sector rotation vs. 14.5% Money Market hurdle rate.
+# NGX Wealth Intelligence ? Institutional Market Discovery & Portfolio Engine
+
+**Architect:** Bamidele Adedeji | **Coverage:** 100% of Live NSENG Listed Equities (132 Stocks) | **Automation:** Daily 4:30 PM WAT GitHub Actions + Gmail Brief
+
+## Institutional Architecture (Zero Hard-Coded Watchlists)
+1. **7-Pillar Cross-Sectional Discovery Score (`0?100`):** Ranks every NGX stock daily across **Liquidity (`20%`)**, **Momentum (`20%`)**, **Fundamentals (`20%`)**, **Relative Strength vs. ASI (`15%`)**, **Payoff & Volatility (`10%`)**, **Volume Expansion (`10%`)**, and **Balance-Sheet Risk (`5%`)**.
+2. **Dynamic 4-Universe Partition:** Automatically classifies all 132 equities every day into **`1. Institutional Core`**, **`2. Momentum Leaders`**, **`3. Emerging Opportunities`**, and **`4. High Risk / Watchlist`**, plus quartile ratings (`Top 25% Elite` to `Bottom 25% Avoid`).
+3. **Opportunity Migration Matrix & 7-Day Score Improvers:** Tracks cross-universe migrations (`Watch -> Emerging`, `Emerging -> Momentum`, `Momentum -> Core`) and 7-day discovery score velocity (`Score_Delta_7D`) to surface hidden small/mid-cap breakouts before they top the exchange gainers list.
+4. **4-Question Executive Dashboard (`app.py`):** Answers *What is the entire NGX doing today?*, *What should I buy next?*, *Which overlooked stocks are quietly becoming tomorrow's leaders?*, and *What do I own?*.

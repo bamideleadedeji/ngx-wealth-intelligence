@@ -1,24 +1,32 @@
-﻿import streamlit as st
+import streamlit as st
 import pandas as pd
 import plotly.express as px
-from hidden_gem_engine import build_engine_room_table, MMF_HURDLE_RATE_PCT, NGX_ROUND_TRIP_FEE_PCT, MIN_NET_UPSIDE_PCT, RSI_SWEET_MIN, RSI_SWEET_MAX, RSI_OVERBOUGHT_CAP
+from hidden_gem_engine import (
+    build_engine_room_table,
+    MMF_HURDLE_RATE_PCT,
+    NGX_ROUND_TRIP_FEE_PCT,
+    MIN_NET_UPSIDE_PCT,
+    RSI_SWEET_MIN,
+    RSI_SWEET_MAX,
+)
 
-st.set_page_config(page_title="Nigeria Wealth Intelligence — Automated CardinalStone Engine", layout="wide")
+st.set_page_config(page_title="NGX Wealth Intelligence ? Institutional Market Discovery Engine", layout="wide")
 
-st.sidebar.title("CardinalStone Engine Room")
+st.sidebar.title("NGX Institutional Engine")
 app_mode = st.sidebar.radio(
     "Select Intelligence Module",
     [
-        "1. Automated Monday Pre-List Screener",
-        "2. PGD Cadbury Auto-Profitability Ranking",
-        "3. NGX Elite 20 (Live Heavyweights)",
-        "4. Mutual Fund ROI & Yield Gap",
+        "1. Institutional Market Discovery (All 132 Stocks)",
+        "2. Opportunity Radar & Migration Matrix",
+        "3. Portfolio Intelligence & Holdings Audit",
+        "4. PGD Cadbury Fundamental Ranking",
+        "5. Mutual Fund ROI & Yield Gap",
     ],
 )
-budget = st.sidebar.number_input("CardinalStone Budget (₦)", min_value=500, max_value=5000000, value=15000, step=500)
-max_px = st.sidebar.number_input("Max Share Price (₦)", min_value=2.0, max_value=3000.0, value=150.0, step=5.0)
-min_liq = st.sidebar.number_input("Min Daily Traded Value (₦)", min_value=100000, max_value=100000000, value=2000000, step=500000)
-st.sidebar.caption(f"Auto-Guards: Audited Fundamentals + RSI {RSI_SWEET_MIN:.0f}-{RSI_SWEET_MAX:.0f} + Net Upside >= +{MIN_NET_UPSIDE_PCT:.1f}%")
+budget = st.sidebar.number_input("CardinalStone Budget (?)", min_value=500, max_value=10000000, value=15000, step=500)
+max_px = st.sidebar.number_input("Budget Unit Price Cap (?)", min_value=2.0, max_value=5000.0, value=150.0, step=5.0)
+min_liq = st.sidebar.number_input("Reference Liquidity Filter (?)", min_value=100000, max_value=100000000, value=2000000, step=500000)
+st.sidebar.caption(f"Zero Hard-Coding: Cross-Sectional 7-Pillar Ranking | Fee Hurdle: {NGX_ROUND_TRIP_FEE_PCT:.2f}% | Net Edge >= +{MIN_NET_UPSIDE_PCT:.1f}%")
 
 
 @st.cache_data(ttl=600)
@@ -30,7 +38,7 @@ def get_live_market(b, mp, ml):
 def get_fund_data():
     return pd.DataFrame({
         "Fund Name": ["Stanbic IBTC Money Market", "ARM Ethical Fund", "United Capital Equity", "FBN Smart Beta"],
-        "Fund Category": ["Money Market", "Ethical/Shari’ah", "Equity-Based", "Equity-Based"],
+        "Fund Category": ["Money Market", "Ethical/Shari?ah", "Equity-Based", "Equity-Based"],
         "Annual_ROI_%": [14.5, 18.2, 24.5, 21.0],
         "Volatility": ["Low", "Medium", "High", "High"],
     })
@@ -39,45 +47,114 @@ def get_fund_data():
 df, feed_status = get_live_market(budget, max_px, min_liq)
 st.sidebar.success(feed_status)
 
-if app_mode == "1. Automated Monday Pre-List Screener":
-    st.title("Automated CardinalStone Pre-List Screener (Zero Manual PDF Checking)")
+if app_mode == "1. Institutional Market Discovery (All 132 Stocks)":
+    st.title("NGX Wealth Intelligence ? Institutional Market Discovery Dashboard")
+    st.caption("Answering: What is the entire NGX doing today? & What should I buy next? (100% Dynamic 4-Universe Partition ? Zero Hard-Coded Watchlists)")
     if df.empty:
         st.error("NSENG scanner unreachable. Click Rerun.")
     else:
-        ready = df[df["Signal"].str.startswith(("1.", "2."))]
-        blocked_ob = df[df["Signal"].str.startswith("4.")]
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Live NSENG Equities", f"{len(df)}", "100% Auto-Extracted")
-        k2.metric("Auto-Verified Buy Ready", f"{len(ready)}", "Fundamentals + Technicals Pass")
-        k3.metric("Blocked Overbought", f"{len(blocked_ob)}", "RSI > 75 Blocked")
-        k4.metric("Top Pick", next(iter(ready["Ticker"]), "NONE") if not ready.empty else "NONE", f"Cadbury Score {next(iter(ready['Cadbury_Score']), 0.0)}/100" if not ready.empty else "")
+        u_counts = df["Dynamic_Universe"].value_counts()
+        k1, k2, k3, k4, k5 = st.columns(5)
+        k1.metric("Stocks Analysed", f"{len(df)}", "100% NGX Coverage")
+        k2.metric("1. Institutional Core", f"{int(u_counts.get('1. Institutional Core', 0))}", "Scale & Quality")
+        k3.metric("2. Momentum Leaders", f"{int(u_counts.get('2. Momentum Leaders', 0))}", "Active Inflows")
+        k4.metric("3. Emerging Opps", f"{int(u_counts.get('3. Emerging Opportunities', 0))}", "Early Accumulation")
+        k5.metric("4. High Risk / Watch", f"{int(u_counts.get('4. High Risk / Watchlist', 0))}", "Monitored")
 
-        cols = ["Ticker", "Company", "Sector", "Price_NGN", "Limit_Buy_NGN", "Stop_Loss_NGN", "Target_2R_NGN", "Net_Upside_Pct", "RVOL", "RSI14", "Rev_YoY_Pct", "Op_Margin_Pct", "ROE_Pct", "Debt_to_Equity", "Cadbury_Score", "Shares_For_Budget", "Signal"]
-        st.subheader("Ready-to-Execute CardinalStone Limit Orders (100% Automated Audit)")
-        st.dataframe(ready[cols] if not ready.empty else df[cols].head(15), width="stretch")
+        st.subheader("Today's Top Discovery Candidates (Ranked by 7-Pillar Discovery Score 0-100)")
+        univ_filter = st.multiselect(
+            "Filter Dynamic Universe",
+            ["1. Institutional Core", "2. Momentum Leaders", "3. Emerging Opportunities", "4. High Risk / Watchlist"],
+            default=["1. Institutional Core", "2. Momentum Leaders", "3. Emerging Opportunities"],
+        )
+        budget_only = st.checkbox("Show Budget-Affordable Limit Orders Only (Price <= Budget Cap)", value=False)
+        sub = df[df["Dynamic_Universe"].isin(univ_filter)] if univ_filter else df
+        if budget_only:
+            sub = sub[sub["Signal"].str.startswith("1.")]
 
-        with st.expander("Explore Full Live NSENG Market Table (All 132 Equities)"):
-            st.dataframe(df[cols], width="stretch")
+        cols = [
+            "Discovery_Rank", "Ticker", "Company", "Sector", "Discovery_Score", "Quartile_Tier",
+            "Dynamic_Universe", "Price_NGN", "Limit_Buy_NGN", "Stop_Loss_NGN", "Target_2R_NGN",
+            "Net_Upside_Pct", "RVOL", "RSI14", "Cadbury_Score", "Shares_For_Budget", "Signal"
+        ]
+        st.dataframe(sub[cols], width="stretch")
 
-elif app_mode == "2. PGD Cadbury Auto-Profitability Ranking":
-    st.title("PGD Cadbury Automated Profitability & Balance-Sheet Engine")
-    st.caption("Automatically extracted from audited NGX TTM filings: YoY Revenue Growth + Operating Margin + Return on Equity + Free Cash Flow + Debt-to-Equity Safety.")
+        c_left, c_right = st.columns(2)
+        with c_left:
+            fig_u = px.bar(
+                df.groupby("Dynamic_Universe", as_index=False)["Discovery_Score"].agg(Count="count", Mean_Score="mean"),
+                x="Dynamic_Universe", y="Count", color="Mean_Score",
+                title="Dynamic 4-Universe Partition Across All 132 NGX Equities",
+            )
+            st.plotly_chart(fig_u, width="stretch")
+        with c_right:
+            fig_sc = px.scatter(
+                df.head(60), x="Cadbury_Score", y="Discovery_Score", color="Dynamic_Universe",
+                size="RVOL", hover_name="Ticker",
+                title="Top 60 NGX Equities: Fundamental Quality vs. 7-Pillar Discovery Score",
+            )
+            st.plotly_chart(fig_sc, width="stretch")
+
+elif app_mode == "2. Opportunity Radar & Migration Matrix":
+    st.title("Opportunity Radar: Early Movers & Category Migration Matrix")
+    st.caption("Answering: Which overlooked stocks are quietly becoming tomorrow's leaders before they top the exchange gainers list?")
     if not df.empty:
-        ranked = df[df["Price_NGN"] <= max_px].sort_values("Cadbury_Score", ascending=False).head(25)
-        fig = px.bar(ranked.head(15), x="Ticker", y="Cadbury_Score", color="Sector", title="Top 15 Affordable NGX Stocks by Automated PGD Cadbury Score (0-100)")
+        c1, c2 = st.columns(2)
+        with c1:
+            st.subheader("Today's Strongest Emerging & Momentum Improvers")
+            radar = df[df["Dynamic_Universe"].isin(["2. Momentum Leaders", "3. Emerging Opportunities"])].head(15)
+            st.dataframe(
+                radar[["Discovery_Rank", "Ticker", "Company", "Price_NGN", "Discovery_Score", "Score_Delta_7D", "Dynamic_Universe", "Net_Upside_Pct", "RVOL", "Migration_Signal"]],
+                width="stretch",
+            )
+        with c2:
+            st.subheader("Biggest 7-Day Discovery Score Improvers")
+            imp7 = df.sort_values(["Score_Delta_7D", "Discovery_Score"], ascending=[False, False]).head(15)
+            st.dataframe(
+                imp7[["Ticker", "Price_NGN", "Discovery_Score", "Score_Delta_7D", "Prior_Universe", "Dynamic_Universe", "Migration_Signal"]],
+                width="stretch",
+            )
+
+        st.subheader("Opportunity Migration Matrix (Cross-Universe Transitions)")
+        mig = df[df["Migration_Signal"] != "Steady"]
+        if not mig.empty:
+            st.dataframe(
+                mig[["Ticker", "Company", "Price_NGN", "Discovery_Score", "Prior_Universe", "Dynamic_Universe", "Migration_Signal", "Net_Upside_Pct"]],
+                width="stretch",
+            )
+        else:
+            st.info("Baseline snapshot recorded today ? category migrations will populate automatically on the next daily NGX run.")
+
+elif app_mode == "3. Portfolio Intelligence & Holdings Audit":
+    st.title("Portfolio Intelligence: What Do I Own? (Holdings Health Audit)")
+    st.caption("Enter your current NGX holdings (comma-separated tickers) to inspect their live Discovery Score, Dynamic Universe, and Stop-Loss / 2R Targets.")
+    held_raw = st.text_input("Current Portfolio Tickers", value="DANGCEM, GTCO, ZENITHBANK, UBA, MTNN, FCMB, OANDO, JAIZBANK")
+    if not df.empty:
+        held_list = [t.strip().upper() for t in held_raw.split(",") if t.strip()]
+        port_df = df[df["Ticker"].isin(held_list)]
+        if not port_df.empty:
+            p1, p2, p3 = st.columns(3)
+            p1.metric("Holdings Tracked", f"{len(port_df)}")
+            p2.metric("Avg Portfolio Discovery Score", f"{port_df['Discovery_Score'].mean():.1f} / 100")
+            p3.metric("Core / Momentum Holdings", f"{int(port_df['Dynamic_Universe'].str.startswith(('1.', '2.')).sum())} / {len(port_df)}")
+            st.dataframe(
+                port_df[["Ticker", "Company", "Price_NGN", "Change_Pct", "Discovery_Score", "Quartile_Tier", "Dynamic_Universe", "Stop_Loss_NGN", "Target_2R_NGN", "Net_Upside_Pct", "Migration_Signal"]],
+                width="stretch",
+            )
+        else:
+            st.warning("None of the entered tickers matched the live NSENG feed.")
+
+elif app_mode == "4. PGD Cadbury Fundamental Ranking":
+    st.title("PGD Cadbury Automated Profitability & Balance-Sheet Engine")
+    st.caption("Extracted from audited NGX TTM filings: YoY Revenue Growth + Operating Margin + Return on Equity + Free Cash Flow + Debt-to-Equity Safety.")
+    if not df.empty:
+        ranked = df.sort_values("Cadbury_Score", ascending=False).head(30)
+        fig = px.bar(ranked.head(15), x="Ticker", y="Cadbury_Score", color="Dynamic_Universe", title="Top 15 NGX Equities by Automated PGD Cadbury Score (0-100)")
         st.plotly_chart(fig, width="stretch")
         fcols = ["Ticker", "Company", "Sector", "Price_NGN", "Rev_YoY_Pct", "Op_Margin_Pct", "Gross_Margin_Pct", "ROE_Pct", "FCF_to_NI", "Debt_to_Equity", "Current_Ratio", "PE_TTM", "Cadbury_Score", "Fund_Verdict"]
         st.dataframe(ranked[fcols], width="stretch")
 
-elif app_mode == "3. NGX Elite 20 (Live Heavyweights)":
-    st.title("NGX Alpha Tracker: Live Heavyweights")
-    if not df.empty:
-        top20 = df.sort_values("Traded_Value_NGN", ascending=False).head(20)
-        fig = px.bar(top20, x="Ticker", y="Change_Pct", color="Sector", title="Top 20 Most Actively Traded NGX Stocks Today")
-        st.plotly_chart(fig, width="stretch")
-        st.dataframe(top20[["Ticker", "Company", "Sector", "Price_NGN", "Change_Pct", "Volume", "Traded_Value_NGN", "PE_TTM", "Div_Yield_Pct"]], width="stretch")
-
-elif app_mode == "4. Mutual Fund ROI & Yield Gap":
+elif app_mode == "5. Mutual Fund ROI & Yield Gap":
     st.title("Nigeria Mutual Fund ROI & Equity Risk Premium Tracker")
     df_funds = get_fund_data()
     f1, f2, f3 = st.columns(3)
@@ -87,4 +164,3 @@ elif app_mode == "4. Mutual Fund ROI & Yield Gap":
     fig_fund = px.scatter(df_funds, x="Fund Name", y="Annual_ROI_%", size="Annual_ROI_%", color="Fund Category", title="Mutual Fund Annual Yields vs. Risk Category")
     st.plotly_chart(fig_fund, width="stretch")
     st.dataframe(df_funds, width="stretch")
-
