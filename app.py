@@ -86,7 +86,7 @@ else:
             sub = sub[sub["Signal"].str.startswith("1.")]
 
         cols = [
-            "Rec_ID", "Discovery_Rank", "Ticker", "Sector", "Score_Badge", "Conviction_Pct",
+            "Rec_ID", "Rec_Status", "Discovery_Rank", "Ticker", "Sector", "Score_Badge", "Conviction_Pct",
             "Opportunity_Age", "Expected_Horizon", "Entry_Reason", "Why_Not_Rank_1",
             "Limit_Buy_NGN", "Stop_Loss_NGN", "Target_2R_NGN", "Reward_Risk_Ratio", "Net_Upside_Pct"
         ]

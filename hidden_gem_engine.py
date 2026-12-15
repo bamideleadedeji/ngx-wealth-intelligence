@@ -202,6 +202,28 @@ def update_discovery_history(df: pd.DataFrame, history_path: str = HISTORY_JSON)
         ret_since_entry.append(round(((curr_px - entry_px) / max(entry_px, 1e-6)) * 100.0, 2))
         paths.append(path_str)
 
+    rec_statuses = []
+    for i, r in df.iterrows():
+        tkr = str(r["Ticker"])
+        curr_sc = float(r["Discovery_Score"])
+        sig = str(r.get("Signal", ""))
+        rr_str = str(r.get("Reward_Risk_Ratio", ""))
+        p_info = prev_day.get(tkr, {})
+        if not p_info:
+            rec_statuses.append("NEW")
+        elif rr_str == "No Positive Edge" or sig.startswith(("4.", "5.")):
+            rec_statuses.append("RETIRED")
+        else:
+            prev_sc = float(p_info.get("score", curr_sc))
+            diff_1d = round(curr_sc - prev_sc, 1)
+            if diff_1d >= 1.5:
+                rec_statuses.append(f"STRENGTHENING ({diff_1d:+.1f})")
+            elif diff_1d <= -1.5:
+                rec_statuses.append(f"WEAKENING ({diff_1d:+.1f})")
+            else:
+                rec_statuses.append("CONTINUING")
+
+    df["Rec_Status"] = rec_statuses
     df["Score_Delta_5D"] = deltas_5d
     df["Prior_Universe"] = prev_cats
     df["Migration_Signal"] = mig_signals
@@ -247,6 +269,7 @@ def update_recommendation_ledger(df: pd.DataFrame, ledger_path: str = LEDGER_JSO
             records = []
 
     live_px_map = dict(zip(df["Ticker"].astype(str), df["Price_NGN"].astype(float)))
+    mkt_avg_chg = round(float(df["Change_Pct"].fillna(0.0).mean()), 2)
     today_dt = datetime.strptime(today_key, "%Y-%m-%d")
 
     for rec in records:
@@ -257,15 +280,19 @@ def update_recommendation_ledger(df: pd.DataFrame, ledger_path: str = LEDGER_JSO
         curr_px = live_px_map.get(tkr, entry_px)
         if entry_px > 0:
             ret_pct = round(((curr_px - entry_px) / entry_px) * 100.0, 2)
+            asi_cum = round(float(rec.get("ASI_Bench_Return_Pct", 0.0)) + (mkt_avg_chg if rec.get("Last_Updated") != today_key else 0.0), 2)
+            rec["ASI_Bench_Return_Pct"] = asi_cum
+            rec["Excess_vs_ASI_Pct"] = round(ret_pct - asi_cum, 2)
             rec["Latest_Price_NGN"] = round(curr_px, 2)
             rec["Cum_Return_Pct"] = ret_pct
+            rec["Last_Updated"] = today_key
             if cal_days >= 7 and rec.get("Return_5D_Pct") is None:
                 rec["Return_5D_Pct"] = ret_pct
             if cal_days >= 28 and rec.get("Return_20D_Pct") is None:
                 rec["Return_20D_Pct"] = ret_pct
             if cal_days >= 84 and rec.get("Return_60D_Pct") is None:
                 rec["Return_60D_Pct"] = ret_pct
-            rec["Outcome_Status"] = "SUCCESS (+Edge)" if ret_pct > 0 else ("ACTIVE (Monitoring)" if cal_days < 7 else "UNDERPERFORM")
+            rec["Outcome_Status"] = "SUCCESS (+Alpha)" if ret_pct > max(0.0, asi_cum) else ("ACTIVE (Monitoring)" if cal_days < 7 else "UNDERPERFORM")
 
     existing_keys = {(r.get("Rec_Date"), r.get("Ticker")) for r in records}
     top_today = df[df["Signal"].str.startswith(("1.", "2."))].head(5)
@@ -275,14 +302,19 @@ def update_recommendation_ledger(df: pd.DataFrame, ledger_path: str = LEDGER_JSO
             records.append({
                 "Rec_ID": str(r.get("Rec_ID", f"REC-{today_key.replace('-', '')}-000")),
                 "Rec_Date": today_key,
+                "Last_Updated": today_key,
                 "Ticker": str(r["Ticker"]),
+                "Rec_Status": str(r.get("Rec_Status", "NEW")),
                 "Expected_Horizon": str(r.get("Expected_Horizon", "")),
                 "Universe": str(r["Dynamic_Universe"]),
                 "Discovery_Score": float(r["Discovery_Score"]),
+                "Quality_Rating": str(r.get("Quality_Rating", "BBB")),
                 "Conviction_Pct": float(r["Conviction_Pct"]),
                 "Entry_Price_NGN": float(r["Price_NGN"]),
                 "Latest_Price_NGN": float(r["Price_NGN"]),
                 "Cum_Return_Pct": 0.0,
+                "ASI_Bench_Return_Pct": 0.0,
+                "Excess_vs_ASI_Pct": 0.0,
                 "Return_5D_Pct": None,
                 "Return_20D_Pct": None,
                 "Return_60D_Pct": None,
@@ -423,9 +455,12 @@ def score_and_partition_nseng(
 
     # Exact Reward-to-Risk Ratio from Limit_Buy -> Stop_Loss vs. Target_2R
     risk_per_share = np.maximum(out["Limit_Buy_NGN"] - out["Stop_Loss_NGN"], 1e-4)
-    reward_per_share = np.maximum(out["Target_2R_NGN"] - out["Limit_Buy_NGN"], 0.0)
+    reward_per_share = out["Target_2R_NGN"] - out["Limit_Buy_NGN"]
     rr_val = np.round(reward_per_share / risk_per_share, 2)
-    out["Reward_Risk_Ratio"] = [f"{r:.1f} : 1" for r in rr_val]
+    out["Reward_Risk_Ratio"] = [
+        f"{r:.1f} : 1" if (r > 0.1 and up > 0.0) else "No Positive Edge"
+        for r, up in zip(rr_val, out["Net_Upside_Pct"])
+    ]
 
     q_rank = out["Discovery_Score"].rank(pct=True, method="first")
     out["Quartile_Tier"] = np.where(

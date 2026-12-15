@@ -27,7 +27,7 @@ def run_daily_discovery():
     ]
     for _, r in top_disc.iterrows():
         lines.append(
-            f"{r['Rec_ID']} | #{int(r['Discovery_Rank']):<3} {r['Ticker']:<10} | {r['Score_Badge']:<14} | R/R: {r['Reward_Risk_Ratio']:<7} | "
+            f"{r['Rec_ID']} [{r['Rec_Status']}] | #{int(r['Discovery_Rank']):<3} {r['Ticker']:<10} | {r['Score_Badge']:<14} | R/R: {r['Reward_Risk_Ratio']:<7} | "
             f"{r['Expected_Horizon']:<28} | {r['Why_Not_Rank_1']}"
         )
 

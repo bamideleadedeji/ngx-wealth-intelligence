@@ -11,7 +11,10 @@
     "Return_5D_Pct": null,
     "Return_20D_Pct": null,
     "Return_60D_Pct": null,
-    "Outcome_Status": "ACTIVE (Monitoring)"
+    "Outcome_Status": "ACTIVE (Monitoring)",
+    "ASI_Bench_Return_Pct": 0.16,
+    "Excess_vs_ASI_Pct": -0.16,
+    "Last_Updated": "2026-12-15"
   },
   {
     "Rec_Date": "2026-12-15",
@@ -25,7 +28,10 @@
     "Return_5D_Pct": null,
     "Return_20D_Pct": null,
     "Return_60D_Pct": null,
-    "Outcome_Status": "ACTIVE (Monitoring)"
+    "Outcome_Status": "ACTIVE (Monitoring)",
+    "ASI_Bench_Return_Pct": 0.16,
+    "Excess_vs_ASI_Pct": -0.16,
+    "Last_Updated": "2026-12-15"
   },
   {
     "Rec_Date": "2026-12-15",
@@ -39,7 +45,10 @@
     "Return_5D_Pct": null,
     "Return_20D_Pct": null,
     "Return_60D_Pct": null,
-    "Outcome_Status": "ACTIVE (Monitoring)"
+    "Outcome_Status": "ACTIVE (Monitoring)",
+    "ASI_Bench_Return_Pct": 0.16,
+    "Excess_vs_ASI_Pct": -0.16,
+    "Last_Updated": "2026-12-15"
   },
   {
     "Rec_Date": "2026-12-15",
@@ -53,7 +62,10 @@
     "Return_5D_Pct": null,
     "Return_20D_Pct": null,
     "Return_60D_Pct": null,
-    "Outcome_Status": "ACTIVE (Monitoring)"
+    "Outcome_Status": "ACTIVE (Monitoring)",
+    "ASI_Bench_Return_Pct": 0.16,
+    "Excess_vs_ASI_Pct": -0.16,
+    "Last_Updated": "2026-12-15"
   },
   {
     "Rec_Date": "2026-12-15",
@@ -67,6 +79,9 @@
     "Return_5D_Pct": null,
     "Return_20D_Pct": null,
     "Return_60D_Pct": null,
-    "Outcome_Status": "ACTIVE (Monitoring)"
+    "Outcome_Status": "ACTIVE (Monitoring)",
+    "ASI_Bench_Return_Pct": 0.16,
+    "Excess_vs_ASI_Pct": -0.16,
+    "Last_Updated": "2026-12-15"
   }
 ]
