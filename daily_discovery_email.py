@@ -3,7 +3,6 @@ import smtplib
 from email.message import EmailMessage
 from hidden_gem_engine import build_engine_room_table, compute_ngx_market_health, generate_budget_allocation_plan
 
-
 def run_daily_discovery():
     budget = 15000.0
     df, status = build_engine_room_table(budget_ngn=budget, max_share_price=150.0, min_daily_val=2000000.0)
@@ -14,24 +13,25 @@ def run_daily_discovery():
     health = compute_ngx_market_health(df)
     u_counts = df["Dynamic_Universe"].value_counts()
     top_disc = df.head(10)
-    alloc_df = generate_budget_allocation_plan(df, budget_ngn=budget, max_share_price=150.0)
+    alloc_df = generate_budget_allocation_plan(df, budget_ngn=budget, max_share_price=150.0, health=health)
 
     lines = [
         "NGX WEALTH INTELLIGENCE ? INSTITUTIONAL MARKET DISCOVERY BRIEF",
         f"Feed Status: {status}",
-        f"Market Regime: {health['market_regime']} | Breadth: {health['bullish_stocks']} Bullish / {health['bearish_stocks']} Bearish ({health['breadth_pct']}%)",
+        f"Market Regime: {health['market_regime']} (Target Cash Buffer: {health['recommended_cash_pct']:.0f}%)",
+        f"Breadth: {health['bullish_stocks']} Bullish / {health['bearish_stocks']} Bearish ({health['breadth_pct']}%) | A/D Ratio: {health['ad_ratio']}x | A/D Vol: {health['ad_vol_ratio']}x | >50DMA: {health['pct_above_ema50']}%",
         f"Promoted Today: +{health['promoted_today']} | Demoted Today: -{health['demoted_today']} | Strongest Sector: {health['strongest_sector']}",
         f"5-Universe Coverage ({len(df)} Stocks): Core={int(u_counts.get('1. Institutional Core', 0))} | Momentum={int(u_counts.get('2. Momentum Leaders', 0))} | Emerging={int(u_counts.get('3. Emerging Opportunities', 0))} | Fallen Angels={int(u_counts.get('4. Fallen Angels', 0))} | Watchlist={int(u_counts.get('5. High Risk / Watchlist', 0))}",
-        "-" * 82,
-        "TOP 10 DISCOVERY RANKINGS (SCORE + RATING + CONVICTION + ENTRY RATIONALE):",
+        "-" * 86,
+        "TOP 10 DISCOVERY RANKINGS (SCORE + RATING + CONVICTION + AGE + RATIONALE):",
     ]
     for _, r in top_disc.iterrows():
         lines.append(
             f"#{int(r['Discovery_Rank']):<3} {r['Ticker']:<10} | {r['Score_Badge']:<16} | Conv: {r['Conviction_Pct']:>4.1f}% | "
-            f"{r['Dynamic_Universe']:<25} | {r['Entry_Reason']}"
+            f"{r['Opportunity_Age']:<26} | {r['Entry_Reason']}"
         )
 
-    lines += ["-" * 82, f"RECOMMENDED CAPITAL ALLOCATION PLAN (BUDGET: NGN {budget:,.0f}):"]
+    lines += ["-" * 86, f"REGIME-ADAPTIVE CAPITAL ALLOCATION PLAN (BUDGET: NGN {budget:,.0f}):"]
     for _, a in alloc_df.iterrows():
         lines.append(
             f"  {a['Target_Weight_Pct']:>5.1f}% -> {a['Ticker']:<18} | Est Shares: {int(a['Est_Shares']):<6} | Alloc: NGN {a['Allocated_NGN']:>8,.2f} | Limit: {a['Limit_Buy_NGN']} | Stop: {a['Stop_Loss_NGN']}"
@@ -48,7 +48,7 @@ def run_daily_discovery():
         return
 
     msg = EmailMessage()
-    msg["Subject"] = f"NGX Institutional Brief ({health['market_regime']} | Top: {top_disc.iloc[0]['Ticker']} {top_disc.iloc[0]['Score_Badge']}) ? {status}"
+    msg["Subject"] = f"NGX Institutional Brief ({health['market_regime']} | Cash {health['recommended_cash_pct']:.0f}% | Top: {top_disc.iloc[0]['Ticker']} {top_disc.iloc[0]['Score_Badge']}) ? {status}"
     msg["From"] = g_user
     msg["To"] = g_to
     msg.set_content(body)
@@ -57,7 +57,6 @@ def run_daily_discovery():
         smtp.login(g_user, g_pass)
         smtp.send_message(msg)
     print(f"Discovery email sent cleanly to {g_to}!")
-
 
 if __name__ == "__main__":
     run_daily_discovery()

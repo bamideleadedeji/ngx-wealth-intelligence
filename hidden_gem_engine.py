@@ -7,13 +7,13 @@ import pandas as pd
 
 SNAPSHOT_CSV = os.path.join("data", "latest_nseng_snapshot.csv")
 HISTORY_JSON = os.path.join("data", "discovery_history.json")
+LEDGER_JSON = os.path.join("data", "recommendation_ledger.json")
 NGX_ROUND_TRIP_FEE_PCT = 3.10
 MMF_HURDLE_RATE_PCT = 14.50
 MIN_NET_UPSIDE_PCT = 8.50
 RSI_SWEET_MIN = 50.0
 RSI_SWEET_MAX = 72.0
 RSI_OVERBOUGHT_CAP = 78.0
-
 
 def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
     """Automatically extracts live price, volume, technicals, AND audited NGX fundamentals."""
@@ -104,7 +104,6 @@ def fetch_full_nseng_live() -> tuple[pd.DataFrame, str]:
         return snap, f"VERIFIED AUTO-SNAPSHOT ({ts})"
     return pd.DataFrame(), "UNAVAILABLE"
 
-
 def assign_quality_rating(score: float) -> str:
     if score >= 95.0:
         return "AAA"
@@ -118,6 +117,14 @@ def assign_quality_rating(score: float) -> str:
         return "BB"
     return "Speculative"
 
+def classify_conviction_tier(conv: float) -> str:
+    if conv >= 90.0:
+        return "90-100%: Multi-Signal Consensus"
+    if conv >= 80.0:
+        return "80-89%: Strong Evidence (Low Conflict)"
+    if conv >= 70.0:
+        return "70-79%: Moderate Conviction"
+    return "<70%: Mixed Signals / Higher Risk"
 
 def _universe_rank(u: str) -> int:
     mapping = {
@@ -128,7 +135,6 @@ def _universe_rank(u: str) -> int:
         "5. High Risk / Watchlist": 1,
     }
     return mapping.get(u, 0)
-
 
 def _classify_migration_signal(prev_cat: str, curr_cat: str) -> str:
     if not prev_cat or prev_cat == curr_cat:
@@ -149,9 +155,8 @@ def _classify_migration_signal(prev_cat: str, curr_cat: str) -> str:
     }
     return transitions.get((p, c), f"{prev_cat.split(' ', 1)[-1]} -> {curr_cat.split(' ', 1)[-1]}")
 
-
 def update_discovery_history(df: pd.DataFrame, history_path: str = HISTORY_JSON) -> pd.DataFrame:
-    """Persists daily snapshots & tracks 5D Score Velocity, Movement Path, Days in Universe & Return Since Entry."""
+    """Persists daily snapshots & tracks 5D Score Velocity, Opportunity Age, Movement Path & Return Since Entry."""
     today_key = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
     hist: dict = {}
     if os.path.exists(history_path):
@@ -165,12 +170,13 @@ def update_discovery_history(df: pd.DataFrame, history_path: str = HISTORY_JSON)
     prev_day = hist[past_dates[-1]] if past_dates else {}
     ref_5d = hist[past_dates[-min(5, len(past_dates))]] if past_dates else prev_day
 
-    deltas_5d, prev_cats, mig_signals, days_in_u, ret_since_entry, paths = [], [], [], [], [], []
+    deltas_5d, prev_cats, mig_signals, days_in_u, opp_ages, ret_since_entry, paths = [], [], [], [], [], [], []
     for _, r in df.iterrows():
         tkr = str(r["Ticker"])
         curr_sc = float(r["Discovery_Score"])
         curr_cat = str(r["Dynamic_Universe"])
         curr_px = float(r["Price_NGN"])
+        short_c = curr_cat.split(" ", 1)[-1]
 
         p_info = prev_day.get(tkr, {})
         r5_info = ref_5d.get(tkr, {})
@@ -184,15 +190,15 @@ def update_discovery_history(df: pd.DataFrame, history_path: str = HISTORY_JSON)
         if p_cat == curr_cat and p_info:
             d_cnt = int(p_info.get("days_in_universe", 1)) + 1
             entry_px = float(p_info.get("entry_price", curr_px))
-            path_str = str(p_info.get("path", curr_cat.split(" ", 1)[-1]))
+            path_str = str(p_info.get("path", short_c))
         else:
             d_cnt = 1
             entry_px = curr_px
             old_path = str(p_info.get("path", "")) if p_info else ""
-            short_c = curr_cat.split(" ", 1)[-1]
             path_str = f"{old_path} -> {short_c}" if old_path and not old_path.endswith(short_c) else short_c
 
         days_in_u.append(d_cnt)
+        opp_ages.append(f"{short_c} ? Day {d_cnt}")
         ret_since_entry.append(round(((curr_px - entry_px) / max(entry_px, 1e-6)) * 100.0, 2))
         paths.append(path_str)
 
@@ -200,6 +206,7 @@ def update_discovery_history(df: pd.DataFrame, history_path: str = HISTORY_JSON)
     df["Prior_Universe"] = prev_cats
     df["Migration_Signal"] = mig_signals
     df["Days_In_Universe"] = days_in_u
+    df["Opportunity_Age"] = opp_ages
     df["Return_Since_Entry_Pct"] = ret_since_entry
     df["Movement_Path"] = paths
 
@@ -223,6 +230,83 @@ def update_discovery_history(df: pd.DataFrame, history_path: str = HISTORY_JSON)
         json.dump(trimmed, f, indent=2)
     return df
 
+def update_recommendation_ledger(df: pd.DataFrame, ledger_path: str = LEDGER_JSON) -> pd.DataFrame:
+    """
+    Logs daily top discovery recommendations and evaluates realized 5D, 20D & 60D forward
+    performance against live prices for continuous empirical attribution.
+    """
+    if df.empty:
+        return pd.DataFrame()
+    today_key = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
+    records = []
+    if os.path.exists(ledger_path):
+        try:
+            with open(ledger_path, "r", encoding="utf-8") as f:
+                records = json.load(f)
+        except Exception:
+            records = []
+
+    live_px_map = dict(zip(df["Ticker"].astype(str), df["Price_NGN"].astype(float)))
+    today_dt = datetime.strptime(today_key, "%Y-%m-%d")
+
+    for rec in records:
+        tkr = str(rec.get("Ticker", ""))
+        entry_px = float(rec.get("Entry_Price_NGN", 0.0))
+        rec_dt = datetime.strptime(str(rec.get("Rec_Date", today_key)), "%Y-%m-%d")
+        cal_days = (today_dt - rec_dt).days
+        curr_px = live_px_map.get(tkr, entry_px)
+        if entry_px > 0:
+            ret_pct = round(((curr_px - entry_px) / entry_px) * 100.0, 2)
+            rec["Latest_Price_NGN"] = round(curr_px, 2)
+            rec["Cum_Return_Pct"] = ret_pct
+            if cal_days >= 7 and rec.get("Return_5D_Pct") is None:
+                rec["Return_5D_Pct"] = ret_pct
+            if cal_days >= 28 and rec.get("Return_20D_Pct") is None:
+                rec["Return_20D_Pct"] = ret_pct
+            if cal_days >= 84 and rec.get("Return_60D_Pct") is None:
+                rec["Return_60D_Pct"] = ret_pct
+            rec["Outcome_Status"] = "SUCCESS (+Edge)" if ret_pct > 0 else ("ACTIVE (Monitoring)" if cal_days < 7 else "UNDERPERFORM")
+
+    existing_keys = {(r.get("Rec_Date"), r.get("Ticker")) for r in records}
+    top_today = df[df["Signal"].str.startswith(("1.", "2."))].head(5)
+    for _, r in top_today.iterrows():
+        key = (today_key, str(r["Ticker"]))
+        if key not in existing_keys:
+            records.append({
+                "Rec_Date": today_key,
+                "Ticker": str(r["Ticker"]),
+                "Universe": str(r["Dynamic_Universe"]),
+                "Discovery_Score": float(r["Discovery_Score"]),
+                "Conviction_Pct": float(r["Conviction_Pct"]),
+                "Entry_Price_NGN": float(r["Price_NGN"]),
+                "Latest_Price_NGN": float(r["Price_NGN"]),
+                "Cum_Return_Pct": 0.0,
+                "Return_5D_Pct": None,
+                "Return_20D_Pct": None,
+                "Return_60D_Pct": None,
+                "Outcome_Status": "ACTIVE (Day 1)",
+            })
+
+    records = records[-250:]
+    os.makedirs(os.path.dirname(ledger_path) or ".", exist_ok=True)
+    with open(ledger_path, "w", encoding="utf-8") as f:
+        json.dump(records, f, indent=2)
+    return pd.DataFrame(records)
+
+def build_discovery_score_breakdown(row: pd.Series) -> pd.DataFrame:
+    """Returns an auditable 7-pillar factor decomposition table for a single stock."""
+    pillars = [
+        ("1. Liquidity & Depth", 20.0, float(row.get("Pts_Liquidity", 0.0))),
+        ("2. Trend & RSI Momentum", 20.0, float(row.get("Pts_Momentum", 0.0))),
+        ("3. Audited Fundamentals", 20.0, float(row.get("Pts_Fundamentals", 0.0))),
+        ("4. Relative Strength vs. ASI", 15.0, float(row.get("Pts_RelStrength", 0.0))),
+        ("5. ATR 2R Payoff Asymmetry", 10.0, float(row.get("Pts_Payoff", 0.0))),
+        ("6. Volume Expansion (RVOL)", 10.0, float(row.get("Pts_VolExpansion", 0.0))),
+        ("7. Balance-Sheet & FCF Risk", 5.0, float(row.get("Pts_Risk", 0.0))),
+    ]
+    rows = [{"Factor_Pillar": name, "Max_Weight": mx, "Earned_Points": round(pts, 2), "Efficiency_Pct": round((pts / mx) * 100.0, 1)} for name, mx, pts in pillars]
+    rows.append({"Factor_Pillar": "TOTAL DISCOVERY SCORE", "Max_Weight": 100.0, "Earned_Points": round(sum(p[2] for p in pillars), 1), "Efficiency_Pct": round(sum(p[2] for p in pillars), 1)})
+    return pd.DataFrame(rows)
 
 def score_and_partition_nseng(
     df: pd.DataFrame,
@@ -230,17 +314,18 @@ def score_and_partition_nseng(
     max_share_price: float = 150.0,
     min_daily_val: float = 2_000_000.0,
     history_path: str = HISTORY_JSON,
+    ledger_path: str = LEDGER_JSON,
 ) -> pd.DataFrame:
     """
     Cross-sectionally scores ALL 132 NGX equities on a 7-pillar 0-100 Institutional Discovery
-    Scale, assigns Credit-Style Quality Ratings (AAA..Speculative), Conviction %, Explainable
-    Entry Rationales, and partitions 100% of the market into 5 Dynamic Universes.
+    Scale with auditable pillar points, Fundamental Score (0-100), Conviction Tiers, Opportunity Age,
+    and 5 Dynamic Universes.
     """
     if df.empty:
         return df
     out = df.copy()
 
-    # 1. Automated PGD Cadbury Fundamental Score (0-100)
+    # 1. Automated Fundamental Quality Score (0-100)
     rev_pts = np.clip(out["Rev_YoY_Pct"].fillna(0) * 0.75, 0, 25)
     margin_pts = np.clip(out["Op_Margin_Pct"].fillna(0) * 1.1, 0, 25)
     roe_pts = np.clip(out["ROE_Pct"].fillna(0) * 0.8, 0, 20)
@@ -251,7 +336,9 @@ def score_and_partition_nseng(
     )
     debt_ok = (out["Debt_to_Equity"].fillna(0.5) <= 1.5) & (out["Current_Ratio"].fillna(1.2) >= 1.0)
     debt_pts = np.where(debt_ok, 15.0, 5.0)
-    out["Cadbury_Score"] = np.round(np.clip(rev_pts + margin_pts + roe_pts + cash_pts + debt_pts, 0, 100), 1)
+    fund_score = np.round(np.clip(rev_pts + margin_pts + roe_pts + cash_pts + debt_pts, 0, 100), 1)
+    out["Fundamental_Score"] = fund_score
+    out["Cadbury_Score"] = fund_score  # Backward-compatible alias
 
     profitable_ok = (
         (out["Op_Margin_Pct"].fillna(5.0) > 0)
@@ -261,7 +348,7 @@ def score_and_partition_nseng(
     )
     out["Fund_Verdict"] = np.where(
         cash_burn, "CASH BURN (FCF < 0)",
-        np.where(profitable_ok & (out["Cadbury_Score"] >= 55.0), "AUTO-VERIFIED STRONG",
+        np.where(profitable_ok & (out["Fundamental_Score"] >= 55.0), "AUTO-VERIFIED STRONG",
                  np.where(profitable_ok, "AUTO-VERIFIED PASS", "TURNAROUND / SPECULATIVE")),
     )
 
@@ -272,7 +359,7 @@ def score_and_partition_nseng(
     out["Target_2R_NGN"] = np.round(out["Price_NGN"] + 3.6 * out["ATR14"].fillna(out["Price_NGN"] * 0.03), 2)
     out["Net_Upside_Pct"] = np.round(((out["Target_2R_NGN"] - out["Price_NGN"]) / out["Price_NGN"] * 100.0) - NGX_ROUND_TRIP_FEE_PCT, 2)
 
-    # 3. 7-Pillar Cross-Sectional Discovery Score (0-100) + Multi-Pillar Conviction %
+    # 3. 7-Pillar Cross-Sectional Discovery Score (0-100) + Auditable Pillar Breakdown
     liq_basis = np.maximum(out["Avg_Daily_Val_30D_NGN"].fillna(0.0), out["Traded_Value_NGN"].fillna(0.0))
     liq_pct = liq_basis.rank(pct=True)
 
@@ -283,7 +370,7 @@ def score_and_partition_nseng(
     mom_raw = 0.45 * rsi_sweet_score + 0.30 * above_ema20 + 0.25 * above_ema50
     mom_pct = pd.Series(mom_raw, index=out.index).rank(pct=True)
 
-    fund_pct = out["Cadbury_Score"].rank(pct=True)
+    fund_pct = out["Fundamental_Score"].rank(pct=True)
 
     asi_med_chg = float(out["Change_Pct"].fillna(0.0).median())
     rel_str_raw = (out["Change_Pct"].fillna(0.0) - asi_med_chg) + 0.35 * out["Net_Upside_Pct"].fillna(0.0)
@@ -294,20 +381,27 @@ def score_and_partition_nseng(
     risk_raw = np.where(cash_burn, 0.15, np.where(debt_ok, 1.0, 0.55))
     risk_pct = pd.Series(risk_raw, index=out.index).rank(pct=True)
 
+    out["Pts_Liquidity"] = np.round(20.0 * liq_pct, 2)
+    out["Pts_Momentum"] = np.round(20.0 * mom_pct, 2)
+    out["Pts_Fundamentals"] = np.round(20.0 * fund_pct, 2)
+    out["Pts_RelStrength"] = np.round(15.0 * rel_pct, 2)
+    out["Pts_Payoff"] = np.round(10.0 * payoff_pct, 2)
+    out["Pts_VolExpansion"] = np.round(10.0 * vol_exp_pct, 2)
+    out["Pts_Risk"] = np.round(5.0 * risk_pct, 2)
+
     discovery_score = (
-        20.0 * liq_pct
-        + 20.0 * mom_pct
-        + 20.0 * fund_pct
-        + 15.0 * rel_pct
-        + 10.0 * payoff_pct
-        + 10.0 * vol_exp_pct
-        + 5.0 * risk_pct
+        out["Pts_Liquidity"]
+        + out["Pts_Momentum"]
+        + out["Pts_Fundamentals"]
+        + out["Pts_RelStrength"]
+        + out["Pts_Payoff"]
+        + out["Pts_VolExpansion"]
+        + out["Pts_Risk"]
     )
     out["Discovery_Score"] = np.round(np.clip(discovery_score, 0.0, 100.0), 1)
     out["Quality_Rating"] = [assign_quality_rating(s) for s in out["Discovery_Score"]]
     out["Score_Badge"] = [f"{s:.1f} ({rt})" for s, rt in zip(out["Discovery_Score"], out["Quality_Rating"])]
 
-    # Conviction Level (0-100%): rewards balanced multi-pillar alignment & penalizes data gaps
     pillar_mat = np.column_stack([liq_pct, mom_pct, fund_pct, rel_pct, payoff_pct, vol_exp_pct, risk_pct])
     pillar_mean = np.mean(pillar_mat, axis=1)
     pillar_disp = np.std(pillar_mat, axis=1)
@@ -318,8 +412,9 @@ def score_and_partition_nseng(
     )
     conviction = np.clip((0.65 * pillar_mean + 0.20 * (1.0 - pillar_disp) + 0.15 * data_completeness) * 100.0, 35.0, 99.0)
     out["Conviction_Pct"] = np.round(conviction, 1)
+    out["Conviction_Tier"] = [classify_conviction_tier(c) for c in out["Conviction_Pct"]]
 
-    out = out.sort_values(["Discovery_Score", "Cadbury_Score"], ascending=[False, False]).reset_index(drop=True)
+    out = out.sort_values(["Discovery_Score", "Fundamental_Score"], ascending=[False, False]).reset_index(drop=True)
     out["Discovery_Rank"] = np.arange(1, len(out) + 1)
 
     q_rank = out["Discovery_Score"].rank(pct=True, method="first")
@@ -329,9 +424,9 @@ def score_and_partition_nseng(
                  np.where(q_rank >= 0.25, "Next 25%: Watch", "Bottom 25%: Avoid")),
     )
 
-    # 4. Dynamic 5-Universe Partition (Including Fallen Angels)
+    # 4. Dynamic 5-Universe Partition
     liq_q70 = float(liq_basis.quantile(0.70))
-    cad_q60 = float(out["Cadbury_Score"].quantile(0.60))
+    cad_q60 = float(out["Fundamental_Score"].quantile(0.60))
     disc_q65 = float(out["Discovery_Score"].quantile(0.65))
     disc_q30 = float(out["Discovery_Score"].quantile(0.30))
     rvol_q55 = max(float(out["RVOL"].fillna(0.0).quantile(0.55)), 0.35)
@@ -339,11 +434,11 @@ def score_and_partition_nseng(
     below_ema50 = out["Price_NGN"] < out["EMA50"].fillna(out["Price_NGN"])
     is_fallen_angel = (
         (liq_basis >= liq_q70)
-        & (out["Cadbury_Score"] >= cad_q60)
+        & (out["Fundamental_Score"] >= cad_q60)
         & (~cash_burn)
         & (below_ema50 | (out["Change_Pct"].fillna(0.0) < 0.0))
     )
-    is_core = (liq_basis >= liq_q70) & (out["Cadbury_Score"] >= cad_q60) & (~cash_burn) & (~is_fallen_angel)
+    is_core = (liq_basis >= liq_q70) & (out["Fundamental_Score"] >= cad_q60) & (~cash_burn) & (~is_fallen_angel)
     is_momentum = (
         (~is_core)
         & (~is_fallen_angel)
@@ -367,12 +462,12 @@ def score_and_partition_nseng(
                           np.where(is_fallen_angel, "4. Fallen Angels", "5. High Risk / Watchlist"))),
     )
 
-    # 5. Explainable Entry Rationale ("Why Did This Stock Enter This Universe?")
+    # 5. Clear Institutional Entry Rationale (Using Explicit "Fundamental Score: XX/100")
     reasons = []
     for _, r in out.iterrows():
         tags = []
-        if float(r["Cadbury_Score"]) >= 70.0:
-            tags.append(f"Strong fundamentals (Cadbury {r['Cadbury_Score']:.0f})")
+        if float(r["Fundamental_Score"]) >= 70.0:
+            tags.append(f"Strong fundamentals (Fundamental Score: {r['Fundamental_Score']:.0f}/100)")
         if float(r["RVOL"]) >= 1.25:
             tags.append(f"Volume surge ({r['RVOL']:.2f}x RVOL)")
         if pd.notna(r["EMA50"]) and float(r["Price_NGN"]) >= float(r["EMA50"]):
@@ -386,7 +481,6 @@ def score_and_partition_nseng(
         reasons.append(" | ".join(tags) if tags else "Cross-sectional baseline profile")
     out["Entry_Reason"] = reasons
 
-    # 6. Actionable Signal
     overbought = rsi_clean > RSI_OVERBOUGHT_CAP
     budget_ok = (out["Price_NGN"] <= max_share_price) & (out["Shares_For_Budget"] >= 10)
     eligible_buy_u = out["Dynamic_Universe"].isin(["1. Institutional Core", "2. Momentum Leaders", "3. Emerging Opportunities", "4. Fallen Angels"])
@@ -407,16 +501,30 @@ def score_and_partition_nseng(
         ),
     )
 
-    return update_discovery_history(out, history_path=history_path)
-
+    out = update_discovery_history(out, history_path=history_path)
+    update_recommendation_ledger(out, ledger_path=ledger_path)
+    return out
 
 def compute_ngx_market_health(df: pd.DataFrame) -> dict:
-    """Computes NGX Market Health, Breadth Regime, Sector Strength & Opportunity Radar KPIs."""
+    """Computes NGX Market Health, Expanded Breadth Indicators, Regime & Suggested Cash Buffer."""
     if df.empty:
         return {}
-    bullish = int((df["Change_Pct"].fillna(0.0) > 0).sum() + ((df["Change_Pct"].fillna(0.0) == 0) & (df["Price_NGN"] >= df["EMA20"].fillna(df["Price_NGN"]))).sum())
-    bearish = int(len(df) - bullish)
-    breadth_ratio = bullish / max(len(df), 1)
+    n = len(df)
+    advancers = int((df["Change_Pct"].fillna(0.0) > 0).sum())
+    decliners = int((df["Change_Pct"].fillna(0.0) < 0).sum())
+    unchanged = int(n - advancers - decliners)
+    bullish = int(advancers + ((df["Change_Pct"].fillna(0.0) == 0) & (df["Price_NGN"] >= df["EMA20"].fillna(df["Price_NGN"]))).sum())
+    bearish = int(n - bullish)
+    breadth_ratio = bullish / max(n, 1)
+
+    ad_ratio = round(advancers / max(decliners, 1), 2)
+    adv_vol = float(df.loc[df["Change_Pct"].fillna(0.0) > 0, "Traded_Value_NGN"].sum())
+    dec_vol = float(df.loc[df["Change_Pct"].fillna(0.0) < 0, "Traded_Value_NGN"].sum())
+    ad_vol_ratio = round(adv_vol / max(dec_vol, 1.0), 2)
+
+    pct_above_ema20 = round(float((df["Price_NGN"] >= df["EMA20"].fillna(df["Price_NGN"])).mean() * 100.0), 1)
+    pct_above_ema50 = round(float((df["Price_NGN"] >= df["EMA50"].fillna(df["Price_NGN"])).mean() * 100.0), 1)
+    near_52w_high = int((df["High_52W"].notna() & (df["Price_NGN"] >= 0.95 * df["High_52W"])).sum())
 
     promoted = 0
     demoted = 0
@@ -430,18 +538,35 @@ def compute_ngx_market_health(df: pd.DataFrame) -> dict:
     strongest_sec = str(sec_perf.iloc[0]["Sector"]) if not sec_perf.empty else "N/A"
     weakest_sec = str(sec_perf.iloc[-1]["Sector"]) if not sec_perf.empty else "N/A"
 
-    if breadth_ratio >= 0.58 and df["Discovery_Score"].mean() >= 52.0:
-        regime = "AGGRESSIVE BUYING (BROAD UPTREND)"
-    elif breadth_ratio >= 0.42:
-        regime = "SELECTIVE ACCUMULATION (ROTATION)"
-    else:
+    if breadth_ratio >= 0.62 and pct_above_ema50 >= 55.0:
+        regime = "AGGRESSIVE BULL (BROAD UPTREND)"
+        rec_cash_pct = 5.0
+    elif breadth_ratio >= 0.50:
+        regime = "BULLISH ACCUMULATION"
+        rec_cash_pct = 10.0
+    elif breadth_ratio >= 0.40:
+        regime = "SELECTIVE ROTATION (NEUTRAL)"
+        rec_cash_pct = 20.0
+    elif breadth_ratio >= 0.25:
         regime = "CAPITAL PRESERVATION (DEFENSIVE)"
+        rec_cash_pct = 30.0
+    else:
+        regime = "CRISIS / DRAWDOWN PROTECTION"
+        rec_cash_pct = 60.0
 
     return {
-        "total_stocks": int(len(df)),
+        "total_stocks": n,
         "bullish_stocks": bullish,
         "bearish_stocks": bearish,
+        "advancers": advancers,
+        "decliners": decliners,
+        "unchanged": unchanged,
         "breadth_pct": round(breadth_ratio * 100.0, 1),
+        "ad_ratio": ad_ratio,
+        "ad_vol_ratio": ad_vol_ratio,
+        "pct_above_ema20": pct_above_ema20,
+        "pct_above_ema50": pct_above_ema50,
+        "near_52w_high": near_52w_high,
         "promoted_today": promoted,
         "demoted_today": demoted,
         "highest_score": round(float(df["Discovery_Score"].max()), 1),
@@ -449,25 +574,37 @@ def compute_ngx_market_health(df: pd.DataFrame) -> dict:
         "strongest_sector": strongest_sec,
         "weakest_sector": weakest_sec,
         "market_regime": regime,
+        "recommended_cash_pct": rec_cash_pct,
         "elite_count": int((df["Discovery_Score"] >= 80.0).sum()),
         "tomorrows_watchlist": int(df["Dynamic_Universe"].isin(["3. Emerging Opportunities", "4. Fallen Angels"]).sum()),
         "potential_breakouts": int(df["Signal"].str.startswith("1.").sum()),
     }
 
-
-def generate_budget_allocation_plan(df: pd.DataFrame, budget_ngn: float = 15000.0, max_share_price: float = 150.0) -> pd.DataFrame:
-    """Generates a risk-budgeted 40% / 30% / 20% + 10% Cash Reserve allocation plan across top budget-fit candidates."""
+def generate_budget_allocation_plan(
+    df: pd.DataFrame,
+    budget_ngn: float = 15000.0,
+    max_share_price: float = 150.0,
+    health: dict | None = None,
+) -> pd.DataFrame:
+    """
+    Regime-Adaptive Capital Allocator: adjusts Cash Reserve buffer automatically based on
+    live Market Regime (5% Aggressive Bull -> 10% Bull -> 20% Neutral -> 30% Defensive -> 60% Crisis).
+    """
     if df.empty or budget_ngn <= 0:
         return pd.DataFrame()
+    h = health or compute_ngx_market_health(df)
+    cash_pct = float(h.get("recommended_cash_pct", 20.0)) / 100.0
+    equity_pool_pct = max(0.0, 1.0 - cash_pct)
+
     cands = df[df["Signal"].str.startswith("1.")].sort_values(["Discovery_Score", "Conviction_Pct"], ascending=[False, False]).head(3)
     if cands.empty:
         cands = df[(df["Price_NGN"] <= max_share_price) & (df["Dynamic_Universe"] != "5. High Risk / Watchlist")].head(3)
     if cands.empty:
         return pd.DataFrame()
 
-    weights = [0.40, 0.30, 0.20][:len(cands)]
-    total_eq_w = sum(weights)
-    weights = [w / total_eq_w * 0.90 for w in weights]
+    raw_w = [0.40, 0.30, 0.20][:len(cands)]
+    total_raw = sum(raw_w)
+    weights = [(w / total_raw) * equity_pool_pct for w in raw_w]
 
     rows = []
     allocated_cash = 0.0
@@ -495,7 +632,7 @@ def generate_budget_allocation_plan(df: pd.DataFrame, budget_ngn: float = 15000.
     rows.append({
         "Target_Weight_Pct": round((cash_rem / budget_ngn) * 100.0, 1),
         "Ticker": "CASH_RESERVE (MMF)",
-        "Universe": "Liquidity Buffer",
+        "Universe": f"Regime Cash ({h.get('recommended_cash_pct', 20):.0f}% Target)",
         "Score_Rating": "14.5% Yield",
         "Conviction_Pct": 100.0,
         "Limit_Buy_NGN": 1.0,
@@ -505,7 +642,6 @@ def generate_budget_allocation_plan(df: pd.DataFrame, budget_ngn: float = 15000.
         "Allocated_NGN": cash_rem,
     })
     return pd.DataFrame(rows)
-
 
 def build_engine_room_table(
     budget_ngn: float = 15000.0,

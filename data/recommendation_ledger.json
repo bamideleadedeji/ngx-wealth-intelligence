@@ -1,0 +1,72 @@
+[
+  {
+    "Rec_Date": "2026-12-15",
+    "Ticker": "JAIZBANK",
+    "Universe": "2. Momentum Leaders",
+    "Discovery_Score": 83.2,
+    "Conviction_Pct": 82.8,
+    "Entry_Price_NGN": 8.6,
+    "Latest_Price_NGN": 8.6,
+    "Cum_Return_Pct": 0.0,
+    "Return_5D_Pct": null,
+    "Return_20D_Pct": null,
+    "Return_60D_Pct": null,
+    "Outcome_Status": "ACTIVE (Day 1)"
+  },
+  {
+    "Rec_Date": "2026-12-15",
+    "Ticker": "CMFC",
+    "Universe": "2. Momentum Leaders",
+    "Discovery_Score": 75.6,
+    "Conviction_Pct": 82.5,
+    "Entry_Price_NGN": 3.39,
+    "Latest_Price_NGN": 3.39,
+    "Cum_Return_Pct": 0.0,
+    "Return_5D_Pct": null,
+    "Return_20D_Pct": null,
+    "Return_60D_Pct": null,
+    "Outcome_Status": "ACTIVE (Day 1)"
+  },
+  {
+    "Rec_Date": "2026-12-15",
+    "Ticker": "INTBREW",
+    "Universe": "2. Momentum Leaders",
+    "Discovery_Score": 75.4,
+    "Conviction_Pct": 82.9,
+    "Entry_Price_NGN": 9.1,
+    "Latest_Price_NGN": 9.1,
+    "Cum_Return_Pct": 0.0,
+    "Return_5D_Pct": null,
+    "Return_20D_Pct": null,
+    "Return_60D_Pct": null,
+    "Outcome_Status": "ACTIVE (Day 1)"
+  },
+  {
+    "Rec_Date": "2026-12-15",
+    "Ticker": "AIICO",
+    "Universe": "4. Fallen Angels",
+    "Discovery_Score": 70.4,
+    "Conviction_Pct": 75.5,
+    "Entry_Price_NGN": 3.8,
+    "Latest_Price_NGN": 3.8,
+    "Cum_Return_Pct": 0.0,
+    "Return_5D_Pct": null,
+    "Return_20D_Pct": null,
+    "Return_60D_Pct": null,
+    "Outcome_Status": "ACTIVE (Day 1)"
+  },
+  {
+    "Rec_Date": "2026-12-15",
+    "Ticker": "OANDO",
+    "Universe": "3. Emerging Opportunities",
+    "Discovery_Score": 69.3,
+    "Conviction_Pct": 71.0,
+    "Entry_Price_NGN": 45.75,
+    "Latest_Price_NGN": 45.75,
+    "Cum_Return_Pct": 0.0,
+    "Return_5D_Pct": null,
+    "Return_20D_Pct": null,
+    "Return_60D_Pct": null,
+    "Outcome_Status": "ACTIVE (Day 1)"
+  }
+]

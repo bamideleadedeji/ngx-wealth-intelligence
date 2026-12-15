@@ -1,3 +1,5 @@
+import json
+import os
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -5,6 +7,8 @@ from hidden_gem_engine import (
     build_engine_room_table,
     compute_ngx_market_health,
     generate_budget_allocation_plan,
+    build_discovery_score_breakdown,
+    LEDGER_JSON,
     NGX_ROUND_TRIP_FEE_PCT,
     MIN_NET_UPSIDE_PCT,
 )
@@ -16,16 +20,16 @@ app_mode = st.sidebar.radio(
     "Select Research Engine",
     [
         "1. NGX Market Health & 5-Universe Discovery",
-        "2. Opportunity Radar & Migration History",
-        "3. Capital Allocation & Risk Engine",
+        "2. Score Audit, Opportunity Age & Track Record",
+        "3. Regime-Adaptive Capital Allocation",
         "4. Portfolio Intelligence (Holdings Audit)",
-        "5. PGD Cadbury Fundamentals & Yield Gap",
+        "5. Fundamental Quality & Yield Gap",
     ],
 )
 budget = st.sidebar.number_input("CardinalStone Budget (?)", min_value=500, max_value=10000000, value=15000, step=500)
 max_px = st.sidebar.number_input("Budget Unit Price Cap (?)", min_value=2.0, max_value=5000.0, value=150.0, step=5.0)
 min_liq = st.sidebar.number_input("Reference Liquidity Filter (?)", min_value=100000, max_value=100000000, value=2000000, step=500000)
-st.sidebar.caption(f"4-Engine Institutional Architecture | Fee Hurdle: {NGX_ROUND_TRIP_FEE_PCT:.2f}% | Net Edge >= +{MIN_NET_UPSIDE_PCT:.1f}%")
+st.sidebar.caption(f"Conviction Tiers: 90-100% Consensus | 80-89% Strong | 70-79% Moderate | <70% Mixed | Fee Hurdle: {NGX_ROUND_TRIP_FEE_PCT:.2f}%")
 
 @st.cache_data(ttl=600)
 def get_live_market(b, mp, ml):
@@ -50,15 +54,15 @@ else:
 
     if app_mode == "1. NGX Market Health & 5-Universe Discovery":
         st.title("NGX Market Health & 5-Universe Institutional Discovery Engine")
-        st.caption(f"Market Regime: {health['market_regime']} | Strongest Sector: {health['strongest_sector']} | Weakest Sector: {health['weakest_sector']}")
+        st.caption(f"Market Regime: {health['market_regime']} (Recommended Cash Buffer: {health['recommended_cash_pct']:.0f}%) | Strongest Sector: {health['strongest_sector']} | Weakest Sector: {health['weakest_sector']}")
 
         h1, h2, h3, h4, h5, h6 = st.columns(6)
         h1.metric("Stocks Analysed", f"{health['total_stocks']}", f"{health['breadth_pct']}% Bullish")
-        h2.metric("Bullish / Bearish", f"{health['bullish_stocks']} / {health['bearish_stocks']}", "Market Breadth")
-        h3.metric("Promoted / Demoted", f"+{health['promoted_today']} / -{health['demoted_today']}", "Today's Migrations")
-        h4.metric("Highest / Avg Score", f"{health['highest_score']} / {health['avg_score']}", "0-100 Scale")
-        h5.metric("Elite (A/AA/AAA)", f"{health['elite_count']}", "Score >= 80")
-        h6.metric("Potential Breakouts", f"{health['potential_breakouts']}", f"Watchlist: {health['tomorrows_watchlist']}")
+        h2.metric("Adv / Dec Ratio", f"{health['ad_ratio']}x", f"{health['advancers']} Adv / {health['decliners']} Dec")
+        h3.metric("Adv / Dec Vol Ratio", f"{health['ad_vol_ratio']}x", "Naira Flow Breadth")
+        h4.metric("Above 20DMA / 50DMA", f"{health['pct_above_ema20']}% / {health['pct_above_ema50']}%", f"Near 52W High: {health['near_52w_high']}")
+        h5.metric("Promoted / Demoted", f"+{health['promoted_today']} / -{health['demoted_today']}", f"Highest: {health['highest_score']}")
+        h6.metric("Elite / Breakouts", f"{health['elite_count']} / {health['potential_breakouts']}", f"Watchlist: {health['tomorrows_watchlist']}")
 
         u_counts = df["Dynamic_Universe"].value_counts()
         u1, u2, u3, u4, u5 = st.columns(5)
@@ -81,8 +85,8 @@ else:
 
         cols = [
             "Discovery_Rank", "Ticker", "Company", "Sector", "Score_Badge", "Conviction_Pct",
-            "Dynamic_Universe", "Entry_Reason", "Price_NGN", "Limit_Buy_NGN", "Stop_Loss_NGN",
-            "Target_2R_NGN", "Net_Upside_Pct", "RVOL", "RSI14", "Signal"
+            "Conviction_Tier", "Opportunity_Age", "Entry_Reason", "Price_NGN", "Limit_Buy_NGN",
+            "Stop_Loss_NGN", "Target_2R_NGN", "Net_Upside_Pct", "Signal"
         ]
         st.dataframe(sub[cols], width="stretch")
 
@@ -99,41 +103,47 @@ else:
             fig_sec = px.bar(sec_df, x="Sector", y="Mean_Score", color="Stocks", title="NGX Sector Rotation & Mean Discovery Score")
             st.plotly_chart(fig_sec, width="stretch")
 
-    elif app_mode == "2. Opportunity Radar & Migration History":
-        st.title("Opportunity Radar: 5-Day Score Improvers & Movement History")
-        st.caption("Tracking cross-universe promotions, days spent in universe, and cumulative return since entry.")
+    elif app_mode == "2. Score Audit, Opportunity Age & Track Record":
+        st.title("Auditable Discovery Score Breakdown, Opportunity Age & Validation Ledger")
+        sel_tkr = st.selectbox("Inspect 7-Pillar Discovery Score Decomposition for Any NGX Stock", df["Ticker"].tolist(), index=0)
+        sel_row = df[df["Ticker"] == sel_tkr].iloc[0]
+        a1, a2, a3, a4 = st.columns(4)
+        a1.metric("Discovery Score", sel_row["Score_Badge"], sel_row["Opportunity_Age"])
+        a2.metric("Conviction Level", f"{sel_row['Conviction_Pct']}%", sel_row["Conviction_Tier"])
+        a3.metric("Fundamental Score", f"{sel_row['Fundamental_Score']:.1f} / 100", sel_row["Fund_Verdict"])
+        a4.metric("Net 2R Upside", f"+{sel_row['Net_Upside_Pct']:.2f}%", f"RVOL: {sel_row['RVOL']:.2f}x")
+        st.dataframe(build_discovery_score_breakdown(sel_row), width="stretch")
+
         c1, c2 = st.columns(2)
         with c1:
             st.subheader("Most Improved (Last 5 Days Score Velocity)")
             imp5 = df.sort_values(["Score_Delta_5D", "Discovery_Score"], ascending=[False, False]).head(15)
             st.dataframe(
-                imp5[["Ticker", "Company", "Score_Badge", "Score_Delta_5D", "Conviction_Pct", "Dynamic_Universe", "Entry_Reason"]],
+                imp5[["Ticker", "Score_Badge", "Score_Delta_5D", "Opportunity_Age", "Conviction_Pct", "Entry_Reason"]],
                 width="stretch",
             )
         with c2:
-            st.subheader("Fallen Angels & Emerging Breakout Radar")
-            radar = df[df["Dynamic_Universe"].isin(["3. Emerging Opportunities", "4. Fallen Angels"])].head(15)
+            st.subheader("Opportunity Migration Matrix & Tenure")
             st.dataframe(
-                radar[["Discovery_Rank", "Ticker", "Score_Badge", "Dynamic_Universe", "Price_NGN", "Net_Upside_Pct", "Entry_Reason"]],
+                df[["Ticker", "Score_Badge", "Opportunity_Age", "Migration_Signal", "Return_Since_Entry_Pct", "Movement_Path"]].head(20),
                 width="stretch",
             )
 
-        st.subheader("Opportunity Migration Matrix & Tenure Tracker")
-        st.dataframe(
-            df[["Ticker", "Score_Badge", "Prior_Universe", "Dynamic_Universe", "Migration_Signal", "Days_In_Universe", "Return_Since_Entry_Pct", "Movement_Path"]].head(40),
-            width="stretch",
-        )
+        st.subheader("Forward Recommendation Performance Attribution Ledger (5D / 20D / 60D Validation)")
+        if os.path.exists(LEDGER_JSON):
+            with open(LEDGER_JSON, "r", encoding="utf-8") as f:
+                led_df = pd.DataFrame(json.load(f))
+            if not led_df.empty:
+                st.dataframe(led_df.sort_values(["Rec_Date", "Discovery_Score"], ascending=[False, False]), width="stretch")
 
-    elif app_mode == "3. Capital Allocation & Risk Engine":
-        st.title(f"Actionable Naira Capital Allocation Plan (Budget: ?{budget:,.0f})")
-        st.caption("Risk-budgeted 40% / 30% / 20% equity sleeves + 10% Cash Reserve buffer across top budget-fit discovery candidates.")
-        alloc_df = generate_budget_allocation_plan(df, budget_ngn=float(budget), max_share_price=float(max_px))
+    elif app_mode == "3. Regime-Adaptive Capital Allocation":
+        st.title(f"Regime-Adaptive Naira Capital Allocation Plan (Budget: ?{budget:,.0f})")
+        st.caption(f"Live Regime: {health['market_regime']} -> Automatic Cash Reserve Buffer: {health['recommended_cash_pct']:.0f}% (5% Bull -> 10% Accumulation -> 20% Neutral -> 30% Defensive -> 60% Crisis)")
+        alloc_df = generate_budget_allocation_plan(df, budget_ngn=float(budget), max_share_price=float(max_px), health=health)
         if not alloc_df.empty:
             st.dataframe(alloc_df, width="stretch")
-            fig_al = px.pie(alloc_df, names="Ticker", values="Allocated_NGN", title=f"Recommended Capital Allocation (?{budget:,.0f})")
+            fig_al = px.pie(alloc_df, names="Ticker", values="Allocated_NGN", title=f"Regime-Adjusted Allocation (?{budget:,.0f} | Cash Reserve: {health['recommended_cash_pct']:.0f}%)")
             st.plotly_chart(fig_al, width="stretch")
-        else:
-            st.info("No candidates currently clear all net-fee criteria under this unit price cap; hold 100% Cash Reserve.")
 
     elif app_mode == "4. Portfolio Intelligence (Holdings Audit)":
         st.title("Portfolio Intelligence: Holdings Quality, Conviction & Risk Audit")
@@ -146,18 +156,16 @@ else:
             p2.metric("Avg Portfolio Discovery Score", f"{port_df['Discovery_Score'].mean():.1f} / 100")
             p3.metric("Fallen Angels Held", f"{int((port_df['Dynamic_Universe'] == '4. Fallen Angels').sum())}", "Temporarily Out of Favor")
             st.dataframe(
-                port_df[["Ticker", "Company", "Price_NGN", "Change_Pct", "Score_Badge", "Conviction_Pct", "Dynamic_Universe", "Entry_Reason", "Stop_Loss_NGN", "Target_2R_NGN", "Movement_Path"]],
+                port_df[["Ticker", "Company", "Price_NGN", "Change_Pct", "Score_Badge", "Conviction_Pct", "Opportunity_Age", "Entry_Reason", "Stop_Loss_NGN", "Target_2R_NGN", "Movement_Path"]],
                 width="stretch",
             )
-        else:
-            st.warning("None of the entered tickers matched the live NSENG feed.")
 
-    elif app_mode == "5. PGD Cadbury Fundamentals & Yield Gap":
-        st.title("PGD Cadbury Automated Profitability & Mutual Fund Yield Gap")
-        ranked = df.sort_values("Cadbury_Score", ascending=False).head(30)
-        fig = px.bar(ranked.head(15), x="Ticker", y="Cadbury_Score", color="Dynamic_Universe", title="Top 15 NGX Equities by Automated PGD Cadbury Score (0-100)")
+    elif app_mode == "5. Fundamental Quality & Yield Gap":
+        st.title("Audited NGX Fundamental Quality Score & Mutual Fund Yield Gap")
+        ranked = df.sort_values("Fundamental_Score", ascending=False).head(30)
+        fig = px.bar(ranked.head(15), x="Ticker", y="Fundamental_Score", color="Dynamic_Universe", title="Top 15 NGX Equities by Audited Fundamental Quality Score (0-100)")
         st.plotly_chart(fig, width="stretch")
-        fcols = ["Ticker", "Company", "Sector", "Price_NGN", "Rev_YoY_Pct", "Op_Margin_Pct", "Gross_Margin_Pct", "ROE_Pct", "FCF_to_NI", "Debt_to_Equity", "Cadbury_Score", "Fund_Verdict"]
+        fcols = ["Ticker", "Company", "Sector", "Price_NGN", "Rev_YoY_Pct", "Op_Margin_Pct", "Gross_Margin_Pct", "ROE_Pct", "FCF_to_NI", "Debt_to_Equity", "Fundamental_Score", "Fund_Verdict"]
         st.dataframe(ranked[fcols], width="stretch")
         st.subheader("Nigeria Mutual Fund Yield Gap Reference")
         st.dataframe(get_fund_data(), width="stretch")
