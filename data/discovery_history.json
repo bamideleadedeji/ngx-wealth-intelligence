@@ -3,662 +3,1058 @@
     "NAHCO": {
       "score": 83.4,
       "universe": "2. Momentum Leaders",
-      "price": 140.0
+      "price": 140.0,
+      "days_in_universe": 1,
+      "entry_price": 140.0,
+      "path": "Momentum Leaders"
     },
     "JAIZBANK": {
       "score": 83.2,
       "universe": "2. Momentum Leaders",
-      "price": 8.6
+      "price": 8.6,
+      "days_in_universe": 1,
+      "entry_price": 8.6,
+      "path": "Momentum Leaders"
     },
     "NGXGROUP": {
       "score": 82.0,
       "universe": "1. Institutional Core",
-      "price": 167.0
+      "price": 167.0,
+      "days_in_universe": 1,
+      "entry_price": 167.0,
+      "path": "Institutional Core"
     },
     "CMFC": {
       "score": 75.6,
       "universe": "2. Momentum Leaders",
-      "price": 3.39
+      "price": 3.39,
+      "days_in_universe": 1,
+      "entry_price": 3.39,
+      "path": "Momentum Leaders"
     },
     "INTBREW": {
       "score": 75.4,
       "universe": "2. Momentum Leaders",
-      "price": 9.1
+      "price": 9.1,
+      "days_in_universe": 1,
+      "entry_price": 9.1,
+      "path": "Momentum Leaders"
     },
     "AIICO": {
       "score": 70.4,
-      "universe": "1. Institutional Core",
-      "price": 3.8
+      "universe": "4. Fallen Angels",
+      "price": 3.8,
+      "days_in_universe": 1,
+      "entry_price": 3.8,
+      "path": "Fallen Angels"
     },
     "OANDO": {
       "score": 69.3,
       "universe": "3. Emerging Opportunities",
-      "price": 45.75
+      "price": 45.75,
+      "days_in_universe": 1,
+      "entry_price": 45.75,
+      "path": "Emerging Opportunities"
     },
     "CWG": {
       "score": 69.1,
       "universe": "1. Institutional Core",
-      "price": 19.5
+      "price": 19.5,
+      "days_in_universe": 1,
+      "entry_price": 19.5,
+      "path": "Institutional Core"
     },
     "SEPLAT": {
       "score": 68.8,
       "universe": "2. Momentum Leaders",
-      "price": 15918.6
+      "price": 15918.6,
+      "days_in_universe": 1,
+      "entry_price": 15918.6,
+      "path": "Momentum Leaders"
     },
     "HONYFLOUR": {
       "score": 68.7,
       "universe": "2. Momentum Leaders",
-      "price": 33.0
+      "price": 33.0,
+      "days_in_universe": 1,
+      "entry_price": 33.0,
+      "path": "Momentum Leaders"
     },
     "ABBEYBANK": {
       "score": 68.6,
-      "universe": "1. Institutional Core",
-      "price": 6.75
+      "universe": "4. Fallen Angels",
+      "price": 6.75,
+      "days_in_universe": 1,
+      "entry_price": 6.75,
+      "path": "Fallen Angels"
     },
     "UNILEVER": {
       "score": 68.2,
       "universe": "2. Momentum Leaders",
-      "price": 111.1
+      "price": 111.1,
+      "days_in_universe": 1,
+      "entry_price": 111.1,
+      "path": "Momentum Leaders"
     },
     "AFRIPRUD": {
       "score": 67.3,
-      "universe": "1. Institutional Core",
-      "price": 10.9
+      "universe": "4. Fallen Angels",
+      "price": 10.9,
+      "days_in_universe": 1,
+      "entry_price": 10.9,
+      "path": "Fallen Angels"
     },
     "UCAP": {
       "score": 67.1,
-      "universe": "1. Institutional Core",
-      "price": 16.35
+      "universe": "4. Fallen Angels",
+      "price": 16.35,
+      "days_in_universe": 1,
+      "entry_price": 16.35,
+      "path": "Fallen Angels"
     },
     "MTNN": {
       "score": 67.0,
       "universe": "3. Emerging Opportunities",
-      "price": 748.0
+      "price": 748.0,
+      "days_in_universe": 1,
+      "entry_price": 748.0,
+      "path": "Emerging Opportunities"
     },
     "FIDELITYBK": {
       "score": 66.7,
-      "universe": "1. Institutional Core",
-      "price": 18.85
+      "universe": "4. Fallen Angels",
+      "price": 18.85,
+      "days_in_universe": 1,
+      "entry_price": 18.85,
+      "path": "Fallen Angels"
     },
     "INTENEGINS": {
       "score": 66.5,
       "universe": "2. Momentum Leaders",
-      "price": 2.15
+      "price": 2.15,
+      "days_in_universe": 1,
+      "entry_price": 2.15,
+      "path": "Momentum Leaders"
     },
     "UPDCREIT": {
       "score": 66.0,
-      "universe": "1. Institutional Core",
-      "price": 18.0
+      "universe": "4. Fallen Angels",
+      "price": 18.0,
+      "days_in_universe": 1,
+      "entry_price": 18.0,
+      "path": "Fallen Angels"
     },
     "UACN": {
       "score": 64.9,
       "universe": "2. Momentum Leaders",
-      "price": 164.4
+      "price": 164.4,
+      "days_in_universe": 1,
+      "entry_price": 164.4,
+      "path": "Momentum Leaders"
     },
     "TIP": {
       "score": 64.7,
       "universe": "3. Emerging Opportunities",
-      "price": 23.75
+      "price": 23.75,
+      "days_in_universe": 1,
+      "entry_price": 23.75,
+      "path": "Emerging Opportunities"
     },
     "FCMB": {
       "score": 64.0,
       "universe": "3. Emerging Opportunities",
-      "price": 11.8
+      "price": 11.8,
+      "days_in_universe": 1,
+      "entry_price": 11.8,
+      "path": "Emerging Opportunities"
     },
     "ROYALEX": {
       "score": 63.9,
       "universe": "2. Momentum Leaders",
-      "price": 1.02
+      "price": 1.02,
+      "days_in_universe": 1,
+      "entry_price": 1.02,
+      "path": "Momentum Leaders"
     },
     "HBMNG": {
       "score": 63.7,
-      "universe": "1. Institutional Core",
-      "price": 324.0
+      "universe": "4. Fallen Angels",
+      "price": 324.0,
+      "days_in_universe": 1,
+      "entry_price": 324.0,
+      "path": "Fallen Angels"
     },
     "AVACAP": {
       "score": 63.7,
       "universe": "2. Momentum Leaders",
-      "price": 8.35
+      "price": 8.35,
+      "days_in_universe": 1,
+      "entry_price": 8.35,
+      "path": "Momentum Leaders"
     },
     "ZENITHBANK": {
       "score": 63.5,
       "universe": "3. Emerging Opportunities",
-      "price": 103.0
+      "price": 103.0,
+      "days_in_universe": 1,
+      "entry_price": 103.0,
+      "path": "Emerging Opportunities"
     },
     "DANGREF": {
       "score": 63.2,
       "universe": "3. Emerging Opportunities",
-      "price": 529.0
+      "price": 529.0,
+      "days_in_universe": 1,
+      "entry_price": 529.0,
+      "path": "Emerging Opportunities"
     },
     "VFDGROUP": {
       "score": 62.2,
-      "universe": "1. Institutional Core",
-      "price": 10.85
+      "universe": "4. Fallen Angels",
+      "price": 10.85,
+      "days_in_universe": 1,
+      "entry_price": 10.85,
+      "path": "Fallen Angels"
     },
     "CILEASING": {
       "score": 62.2,
       "universe": "2. Momentum Leaders",
-      "price": 6.0
+      "price": 6.0,
+      "days_in_universe": 1,
+      "entry_price": 6.0,
+      "path": "Momentum Leaders"
     },
     "FIDSON": {
       "score": 61.4,
       "universe": "2. Momentum Leaders",
-      "price": 88.7
+      "price": 88.7,
+      "days_in_universe": 1,
+      "entry_price": 88.7,
+      "path": "Momentum Leaders"
     },
     "NPFMCRFBK": {
       "score": 61.2,
       "universe": "2. Momentum Leaders",
-      "price": 4.45
+      "price": 4.45,
+      "days_in_universe": 1,
+      "entry_price": 4.45,
+      "path": "Momentum Leaders"
     },
     "NB": {
       "score": 61.1,
       "universe": "3. Emerging Opportunities",
-      "price": 70.0
+      "price": 70.0,
+      "days_in_universe": 1,
+      "entry_price": 70.0,
+      "path": "Emerging Opportunities"
     },
     "TRANSCORP": {
       "score": 60.8,
       "universe": "3. Emerging Opportunities",
-      "price": 29.55
+      "price": 29.55,
+      "days_in_universe": 1,
+      "entry_price": 29.55,
+      "path": "Emerging Opportunities"
     },
     "ACCESSCORP": {
       "score": 60.6,
       "universe": "2. Momentum Leaders",
-      "price": 23.85
+      "price": 23.85,
+      "days_in_universe": 1,
+      "entry_price": 23.85,
+      "path": "Momentum Leaders"
     },
     "NEIMETH": {
       "score": 60.4,
       "universe": "2. Momentum Leaders",
-      "price": 6.9
+      "price": 6.9,
+      "days_in_universe": 1,
+      "entry_price": 6.9,
+      "path": "Momentum Leaders"
     },
     "GUINNESS": {
       "score": 59.8,
       "universe": "2. Momentum Leaders",
-      "price": 416.0
+      "price": 416.0,
+      "days_in_universe": 1,
+      "entry_price": 416.0,
+      "path": "Momentum Leaders"
     },
     "WEMABANK": {
       "score": 59.8,
       "universe": "2. Momentum Leaders",
-      "price": 33.8
+      "price": 33.8,
+      "days_in_universe": 1,
+      "entry_price": 33.8,
+      "path": "Momentum Leaders"
     },
     "MCNICHOLS": {
       "score": 59.1,
       "universe": "2. Momentum Leaders",
-      "price": 3.95
+      "price": 3.95,
+      "days_in_universe": 1,
+      "entry_price": 3.95,
+      "path": "Momentum Leaders"
     },
     "MBENEFIT": {
       "score": 58.5,
       "universe": "2. Momentum Leaders",
-      "price": 2.6
+      "price": 2.6,
+      "days_in_universe": 1,
+      "entry_price": 2.6,
+      "path": "Momentum Leaders"
     },
     "ARADEL": {
       "score": 57.6,
-      "universe": "1. Institutional Core",
-      "price": 1159.4
+      "universe": "4. Fallen Angels",
+      "price": 1159.4,
+      "days_in_universe": 1,
+      "entry_price": 1159.4,
+      "path": "Fallen Angels"
     },
     "CONHALLPLC": {
       "score": 57.3,
       "universe": "3. Emerging Opportunities",
-      "price": 6.9
+      "price": 6.9,
+      "days_in_universe": 1,
+      "entry_price": 6.9,
+      "path": "Emerging Opportunities"
     },
     "DANGSUGAR": {
       "score": 57.1,
-      "universe": "4. High Risk / Watchlist",
-      "price": 64.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 64.0,
+      "days_in_universe": 1,
+      "entry_price": 64.0,
+      "path": "High Risk / Watchlist"
     },
     "MAYBAKER": {
       "score": 57.0,
       "universe": "2. Momentum Leaders",
-      "price": 40.3
+      "price": 40.3,
+      "days_in_universe": 1,
+      "entry_price": 40.3,
+      "path": "Momentum Leaders"
     },
     "UHREIT": {
       "score": 56.6,
       "universe": "2. Momentum Leaders",
-      "price": 70.0
+      "price": 70.0,
+      "days_in_universe": 1,
+      "entry_price": 70.0,
+      "path": "Momentum Leaders"
     },
     "CAP": {
       "score": 56.0,
       "universe": "2. Momentum Leaders",
-      "price": 110.0
+      "price": 110.0,
+      "days_in_universe": 1,
+      "entry_price": 110.0,
+      "path": "Momentum Leaders"
     },
     "MEYER": {
       "score": 55.4,
       "universe": "2. Momentum Leaders",
-      "price": 15.8
+      "price": 15.8,
+      "days_in_universe": 1,
+      "entry_price": 15.8,
+      "path": "Momentum Leaders"
     },
     "CUTIX": {
       "score": 55.4,
       "universe": "2. Momentum Leaders",
-      "price": 2.2
+      "price": 2.2,
+      "days_in_universe": 1,
+      "entry_price": 2.2,
+      "path": "Momentum Leaders"
     },
     "VITAFOAM": {
       "score": 55.1,
-      "universe": "1. Institutional Core",
-      "price": 130.0
+      "universe": "4. Fallen Angels",
+      "price": 130.0,
+      "days_in_universe": 1,
+      "entry_price": 130.0,
+      "path": "Fallen Angels"
     },
     "JAPAULGOLD": {
       "score": 54.8,
       "universe": "3. Emerging Opportunities",
-      "price": 2.31
+      "price": 2.31,
+      "days_in_universe": 1,
+      "entry_price": 2.31,
+      "path": "Emerging Opportunities"
     },
     "STERLINGNG": {
       "score": 54.5,
-      "universe": "1. Institutional Core",
-      "price": 73.25
+      "universe": "4. Fallen Angels",
+      "price": 73.25,
+      "days_in_universe": 1,
+      "entry_price": 73.25,
+      "path": "Fallen Angels"
     },
     "GTCO": {
       "score": 54.5,
       "universe": "3. Emerging Opportunities",
-      "price": 110.0
+      "price": 110.0,
+      "days_in_universe": 1,
+      "entry_price": 110.0,
+      "path": "Emerging Opportunities"
     },
     "DANGCEM": {
       "score": 54.3,
       "universe": "3. Emerging Opportunities",
-      "price": 1190.7
+      "price": 1190.7,
+      "days_in_universe": 1,
+      "entry_price": 1190.7,
+      "path": "Emerging Opportunities"
     },
     "TRANSPOWER": {
       "score": 54.3,
       "universe": "3. Emerging Opportunities",
-      "price": 232.0
+      "price": 232.0,
+      "days_in_universe": 1,
+      "entry_price": 232.0,
+      "path": "Emerging Opportunities"
     },
     "REGALINS": {
       "score": 54.3,
       "universe": "3. Emerging Opportunities",
-      "price": 0.71
+      "price": 0.71,
+      "days_in_universe": 1,
+      "entry_price": 0.71,
+      "path": "Emerging Opportunities"
     },
     "ELLAHLAKES": {
       "score": 54.1,
       "universe": "3. Emerging Opportunities",
-      "price": 6.9
+      "price": 6.9,
+      "days_in_universe": 1,
+      "entry_price": 6.9,
+      "path": "Emerging Opportunities"
     },
     "CUSTODIAN": {
       "score": 54.0,
       "universe": "3. Emerging Opportunities",
-      "price": 61.2
+      "price": 61.2,
+      "days_in_universe": 1,
+      "entry_price": 61.2,
+      "path": "Emerging Opportunities"
     },
     "BUACEMENT": {
       "score": 53.8,
       "universe": "3. Emerging Opportunities",
-      "price": 270.0
+      "price": 270.0,
+      "days_in_universe": 1,
+      "entry_price": 270.0,
+      "path": "Emerging Opportunities"
     },
     "OKOMUOIL": {
       "score": 53.6,
       "universe": "3. Emerging Opportunities",
-      "price": 1023.4
+      "price": 1023.4,
+      "days_in_universe": 1,
+      "entry_price": 1023.4,
+      "path": "Emerging Opportunities"
     },
     "SOVRENINS": {
       "score": 53.0,
       "universe": "3. Emerging Opportunities",
-      "price": 2.3
+      "price": 2.3,
+      "days_in_universe": 1,
+      "entry_price": 2.3,
+      "path": "Emerging Opportunities"
     },
     "VERITASKAP": {
       "score": 52.6,
       "universe": "3. Emerging Opportunities",
-      "price": 1.04
+      "price": 1.04,
+      "days_in_universe": 1,
+      "entry_price": 1.04,
+      "path": "Emerging Opportunities"
     },
     "MANSARD": {
       "score": 52.2,
       "universe": "3. Emerging Opportunities",
-      "price": 11.0
+      "price": 11.0,
+      "days_in_universe": 1,
+      "entry_price": 11.0,
+      "path": "Emerging Opportunities"
     },
     "CHAMPION": {
       "score": 51.9,
       "universe": "3. Emerging Opportunities",
-      "price": 9.0
+      "price": 9.0,
+      "days_in_universe": 1,
+      "entry_price": 9.0,
+      "path": "Emerging Opportunities"
     },
     "CHAMS": {
       "score": 51.4,
       "universe": "3. Emerging Opportunities",
-      "price": 3.02
+      "price": 3.02,
+      "days_in_universe": 1,
+      "entry_price": 3.02,
+      "path": "Emerging Opportunities"
     },
     "NASCON": {
       "score": 50.9,
       "universe": "3. Emerging Opportunities",
-      "price": 159.0
+      "price": 159.0,
+      "days_in_universe": 1,
+      "entry_price": 159.0,
+      "path": "Emerging Opportunities"
     },
     "PZ": {
       "score": 50.9,
       "universe": "3. Emerging Opportunities",
-      "price": 59.4
+      "price": 59.4,
+      "days_in_universe": 1,
+      "entry_price": 59.4,
+      "path": "Emerging Opportunities"
     },
     "LEARNAFRCA": {
       "score": 50.8,
       "universe": "3. Emerging Opportunities",
-      "price": 6.8
+      "price": 6.8,
+      "days_in_universe": 1,
+      "entry_price": 6.8,
+      "path": "Emerging Opportunities"
     },
     "ETI": {
       "score": 50.7,
-      "universe": "1. Institutional Core",
-      "price": 68.0
+      "universe": "4. Fallen Angels",
+      "price": 68.0,
+      "days_in_universe": 1,
+      "entry_price": 68.0,
+      "path": "Fallen Angels"
     },
     "GUINEAINS": {
       "score": 50.6,
       "universe": "3. Emerging Opportunities",
-      "price": 0.89
+      "price": 0.89,
+      "days_in_universe": 1,
+      "entry_price": 0.89,
+      "path": "Emerging Opportunities"
     },
     "BETAGLAS": {
       "score": 50.5,
-      "universe": "1. Institutional Core",
-      "price": 511.5
+      "universe": "4. Fallen Angels",
+      "price": 511.5,
+      "days_in_universe": 1,
+      "entry_price": 511.5,
+      "path": "Fallen Angels"
     },
     "AIRTELAFRI": {
       "score": 49.6,
       "universe": "3. Emerging Opportunities",
-      "price": 6258.2
+      "price": 6258.2,
+      "days_in_universe": 1,
+      "entry_price": 6258.2,
+      "path": "Emerging Opportunities"
     },
     "CAVERTON": {
       "score": 49.4,
       "universe": "3. Emerging Opportunities",
-      "price": 4.0
+      "price": 4.0,
+      "days_in_universe": 1,
+      "entry_price": 4.0,
+      "path": "Emerging Opportunities"
     },
     "LIVESTOCK": {
       "score": 49.3,
       "universe": "3. Emerging Opportunities",
-      "price": 10.8
+      "price": 10.8,
+      "days_in_universe": 1,
+      "entry_price": 10.8,
+      "path": "Emerging Opportunities"
     },
     "UBA": {
       "score": 49.3,
       "universe": "3. Emerging Opportunities",
-      "price": 35.7
+      "price": 35.7,
+      "days_in_universe": 1,
+      "entry_price": 35.7,
+      "path": "Emerging Opportunities"
     },
     "STANBIC": {
       "score": 48.5,
       "universe": "3. Emerging Opportunities",
-      "price": 156.0
+      "price": 156.0,
+      "days_in_universe": 1,
+      "entry_price": 156.0,
+      "path": "Emerging Opportunities"
     },
     "REDSTAREX": {
       "score": 48.5,
       "universe": "3. Emerging Opportunities",
-      "price": 10.55
+      "price": 10.55,
+      "days_in_universe": 1,
+      "entry_price": 10.55,
+      "path": "Emerging Opportunities"
     },
     "FTGINSURE": {
       "score": 48.3,
       "universe": "3. Emerging Opportunities",
-      "price": 1.51
+      "price": 1.51,
+      "days_in_universe": 1,
+      "entry_price": 1.51,
+      "path": "Emerging Opportunities"
     },
     "FIRSTHOLDCO": {
       "score": 47.8,
       "universe": "3. Emerging Opportunities",
-      "price": 101.0
+      "price": 101.0,
+      "days_in_universe": 1,
+      "entry_price": 101.0,
+      "path": "Emerging Opportunities"
     },
     "TANTALIZER": {
       "score": 47.4,
       "universe": "3. Emerging Opportunities",
-      "price": 3.27
+      "price": 3.27,
+      "days_in_universe": 1,
+      "entry_price": 3.27,
+      "path": "Emerging Opportunities"
     },
     "CADBURY": {
       "score": 47.1,
       "universe": "3. Emerging Opportunities",
-      "price": 58.6
+      "price": 58.6,
+      "days_in_universe": 1,
+      "entry_price": 58.6,
+      "path": "Emerging Opportunities"
     },
     "GEREGU": {
       "score": 47.0,
       "universe": "3. Emerging Opportunities",
-      "price": 825.7
+      "price": 825.7,
+      "days_in_universe": 1,
+      "entry_price": 825.7,
+      "path": "Emerging Opportunities"
     },
     "LASACO": {
       "score": 46.5,
       "universe": "3. Emerging Opportunities",
-      "price": 1.71
+      "price": 1.71,
+      "days_in_universe": 1,
+      "entry_price": 1.71,
+      "path": "Emerging Opportunities"
     },
     "TRANSEXPR": {
       "score": 45.4,
       "universe": "3. Emerging Opportunities",
-      "price": 2.29
+      "price": 2.29,
+      "days_in_universe": 1,
+      "entry_price": 2.29,
+      "path": "Emerging Opportunities"
     },
     "LEGENDINT": {
       "score": 45.1,
       "universe": "3. Emerging Opportunities",
-      "price": 2.9
+      "price": 2.9,
+      "days_in_universe": 1,
+      "entry_price": 2.9,
+      "path": "Emerging Opportunities"
     },
     "CORNERST": {
       "score": 45.0,
       "universe": "3. Emerging Opportunities",
-      "price": 4.65
+      "price": 4.65,
+      "days_in_universe": 1,
+      "entry_price": 4.65,
+      "path": "Emerging Opportunities"
     },
     "DAARCOMM": {
       "score": 44.6,
       "universe": "3. Emerging Opportunities",
-      "price": 1.28
+      "price": 1.28,
+      "days_in_universe": 1,
+      "entry_price": 1.28,
+      "path": "Emerging Opportunities"
     },
     "LINKASSURE": {
       "score": 44.3,
       "universe": "3. Emerging Opportunities",
-      "price": 1.51
+      "price": 1.51,
+      "days_in_universe": 1,
+      "entry_price": 1.51,
+      "path": "Emerging Opportunities"
     },
     "NEM": {
       "score": 44.3,
       "universe": "3. Emerging Opportunities",
-      "price": 28.0
+      "price": 28.0,
+      "days_in_universe": 1,
+      "entry_price": 28.0,
+      "path": "Emerging Opportunities"
     },
     "TRIPPLEG": {
       "score": 43.9,
       "universe": "2. Momentum Leaders",
-      "price": 2.6
+      "price": 2.6,
+      "days_in_universe": 1,
+      "entry_price": 2.6,
+      "path": "Momentum Leaders"
     },
     "PRESTIGE": {
       "score": 43.5,
       "universe": "3. Emerging Opportunities",
-      "price": 1.2
+      "price": 1.2,
+      "days_in_universe": 1,
+      "entry_price": 1.2,
+      "path": "Emerging Opportunities"
     },
     "HMCALL": {
       "score": 43.5,
       "universe": "3. Emerging Opportunities",
-      "price": 2.98
+      "price": 2.98,
+      "days_in_universe": 1,
+      "entry_price": 2.98,
+      "path": "Emerging Opportunities"
     },
     "SUNUASSUR": {
       "score": 43.4,
       "universe": "3. Emerging Opportunities",
-      "price": 2.81
+      "price": 2.81,
+      "days_in_universe": 1,
+      "entry_price": 2.81,
+      "path": "Emerging Opportunities"
     },
     "SKYAVN": {
       "score": 43.3,
       "universe": "3. Emerging Opportunities",
-      "price": 171.2
+      "price": 171.2,
+      "days_in_universe": 1,
+      "entry_price": 171.2,
+      "path": "Emerging Opportunities"
     },
     "SFSREIT": {
       "score": 43.0,
       "universe": "2. Momentum Leaders",
-      "price": 418.75
+      "price": 418.75,
+      "days_in_universe": 1,
+      "entry_price": 418.75,
+      "path": "Momentum Leaders"
     },
     "NESTLE": {
       "score": 42.7,
-      "universe": "1. Institutional Core",
-      "price": 2650.0
+      "universe": "4. Fallen Angels",
+      "price": 2650.0,
+      "days_in_universe": 1,
+      "entry_price": 2650.0,
+      "path": "Fallen Angels"
     },
     "ETRANZACT": {
       "score": 42.4,
-      "universe": "4. High Risk / Watchlist",
-      "price": 14.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 14.0,
+      "days_in_universe": 1,
+      "entry_price": 14.0,
+      "path": "High Risk / Watchlist"
     },
     "UPDC": {
       "score": 42.4,
       "universe": "3. Emerging Opportunities",
-      "price": 3.4
+      "price": 3.4,
+      "days_in_universe": 1,
+      "entry_price": 3.4,
+      "path": "Emerging Opportunities"
     },
     "CHELLARAM": {
       "score": 42.0,
-      "universe": "4. High Risk / Watchlist",
-      "price": 11.7
+      "universe": "5. High Risk / Watchlist",
+      "price": 11.7,
+      "days_in_universe": 1,
+      "entry_price": 11.7,
+      "path": "High Risk / Watchlist"
     },
     "OMATEK": {
       "score": 41.9,
-      "universe": "4. High Risk / Watchlist",
-      "price": 1.27
+      "universe": "5. High Risk / Watchlist",
+      "price": 1.27,
+      "days_in_universe": 1,
+      "entry_price": 1.27,
+      "path": "High Risk / Watchlist"
     },
     "INFINITY": {
       "score": 41.7,
-      "universe": "4. High Risk / Watchlist",
-      "price": 11.25
+      "universe": "5. High Risk / Watchlist",
+      "price": 11.25,
+      "days_in_universe": 1,
+      "entry_price": 11.25,
+      "path": "High Risk / Watchlist"
     },
     "BUAFOODS": {
       "score": 41.5,
-      "universe": "1. Institutional Core",
-      "price": 760.6
+      "universe": "4. Fallen Angels",
+      "price": 760.6,
+      "days_in_universe": 1,
+      "entry_price": 760.6,
+      "path": "Fallen Angels"
     },
     "NREIT": {
       "score": 41.4,
-      "universe": "4. High Risk / Watchlist",
-      "price": 113.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 113.0,
+      "days_in_universe": 1,
+      "entry_price": 113.0,
+      "path": "High Risk / Watchlist"
     },
     "ETERNA": {
       "score": 41.2,
-      "universe": "4. High Risk / Watchlist",
-      "price": 35.2
+      "universe": "5. High Risk / Watchlist",
+      "price": 35.2,
+      "days_in_universe": 1,
+      "entry_price": 35.2,
+      "path": "High Risk / Watchlist"
     },
     "NSLTECH": {
       "score": 41.1,
       "universe": "3. Emerging Opportunities",
-      "price": 0.6
+      "price": 0.6,
+      "days_in_universe": 1,
+      "entry_price": 0.6,
+      "path": "Emerging Opportunities"
     },
     "IKEJAHOTEL": {
       "score": 41.0,
-      "universe": "4. High Risk / Watchlist",
-      "price": 43.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 43.0,
+      "days_in_universe": 1,
+      "entry_price": 43.0,
+      "path": "High Risk / Watchlist"
     },
     "EUNISELL": {
       "score": 40.9,
-      "universe": "4. High Risk / Watchlist",
-      "price": 189.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 189.0,
+      "days_in_universe": 1,
+      "entry_price": 189.0,
+      "path": "High Risk / Watchlist"
     },
     "FTNCOCOA": {
       "score": 40.9,
-      "universe": "4. High Risk / Watchlist",
-      "price": 6.05
+      "universe": "5. High Risk / Watchlist",
+      "price": 6.05,
+      "days_in_universe": 1,
+      "entry_price": 6.05,
+      "path": "High Risk / Watchlist"
     },
     "AUSTINLAZ": {
       "score": 40.9,
-      "universe": "4. High Risk / Watchlist",
-      "price": 2.24
+      "universe": "5. High Risk / Watchlist",
+      "price": 2.24,
+      "days_in_universe": 1,
+      "entry_price": 2.24,
+      "path": "High Risk / Watchlist"
     },
     "MULTITREX": {
       "score": 39.7,
-      "universe": "4. High Risk / Watchlist",
-      "price": 0.79
+      "universe": "5. High Risk / Watchlist",
+      "price": 0.79,
+      "days_in_universe": 1,
+      "entry_price": 0.79,
+      "path": "High Risk / Watchlist"
     },
     "UPL": {
       "score": 39.6,
-      "universe": "4. High Risk / Watchlist",
-      "price": 4.35
+      "universe": "5. High Risk / Watchlist",
+      "price": 4.35,
+      "days_in_universe": 1,
+      "entry_price": 4.35,
+      "path": "High Risk / Watchlist"
     },
     "TRANSCOHOT": {
       "score": 37.1,
-      "universe": "4. High Risk / Watchlist",
-      "price": 290.5
+      "universe": "5. High Risk / Watchlist",
+      "price": 290.5,
+      "days_in_universe": 1,
+      "entry_price": 290.5,
+      "path": "High Risk / Watchlist"
     },
     "PRESCO": {
       "score": 36.8,
-      "universe": "4. High Risk / Watchlist",
-      "price": 1656.8
+      "universe": "5. High Risk / Watchlist",
+      "price": 1656.8,
+      "days_in_universe": 1,
+      "entry_price": 1656.8,
+      "path": "High Risk / Watchlist"
     },
     "ZICHIS": {
       "score": 36.0,
-      "universe": "4. High Risk / Watchlist",
-      "price": 14.15
+      "universe": "5. High Risk / Watchlist",
+      "price": 14.15,
+      "days_in_universe": 1,
+      "entry_price": 14.15,
+      "path": "High Risk / Watchlist"
     },
     "LIVINGTRUST": {
       "score": 35.8,
-      "universe": "4. High Risk / Watchlist",
-      "price": 2.7
+      "universe": "5. High Risk / Watchlist",
+      "price": 2.7,
+      "days_in_universe": 1,
+      "entry_price": 2.7,
+      "path": "High Risk / Watchlist"
     },
     "THOMASWY": {
       "score": 35.5,
-      "universe": "4. High Risk / Watchlist",
-      "price": 2.1
+      "universe": "5. High Risk / Watchlist",
+      "price": 2.1,
+      "days_in_universe": 1,
+      "entry_price": 2.1,
+      "path": "High Risk / Watchlist"
     },
     "MULTIVERSE": {
       "score": 35.4,
-      "universe": "4. High Risk / Watchlist",
-      "price": 12.5
+      "universe": "5. High Risk / Watchlist",
+      "price": 12.5,
+      "days_in_universe": 1,
+      "entry_price": 12.5,
+      "path": "High Risk / Watchlist"
     },
     "UNIONDICON": {
       "score": 35.0,
       "universe": "2. Momentum Leaders",
-      "price": 23.75
+      "price": 23.75,
+      "days_in_universe": 1,
+      "entry_price": 23.75,
+      "path": "Momentum Leaders"
     },
     "IMG": {
       "score": 34.9,
-      "universe": "4. High Risk / Watchlist",
-      "price": 30.8
+      "universe": "5. High Risk / Watchlist",
+      "price": 30.8,
+      "days_in_universe": 1,
+      "entry_price": 30.8,
+      "path": "High Risk / Watchlist"
     },
     "NNFM": {
       "score": 34.8,
       "universe": "2. Momentum Leaders",
-      "price": 79.4
+      "price": 79.4,
+      "days_in_universe": 1,
+      "entry_price": 79.4,
+      "path": "Momentum Leaders"
     },
     "BERGER": {
       "score": 34.3,
-      "universe": "4. High Risk / Watchlist",
-      "price": 147.1
+      "universe": "5. High Risk / Watchlist",
+      "price": 147.1,
+      "days_in_universe": 1,
+      "entry_price": 147.1,
+      "path": "High Risk / Watchlist"
     },
     "SCOA": {
       "score": 33.6,
-      "universe": "4. High Risk / Watchlist",
-      "price": 29.75
+      "universe": "5. High Risk / Watchlist",
+      "price": 29.75,
+      "days_in_universe": 1,
+      "entry_price": 29.75,
+      "path": "High Risk / Watchlist"
     },
     "RTBRISCOE": {
       "score": 32.4,
-      "universe": "4. High Risk / Watchlist",
-      "price": 8.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 8.0,
+      "days_in_universe": 1,
+      "entry_price": 8.0,
+      "path": "High Risk / Watchlist"
     },
     "JOHNHOLT": {
       "score": 32.2,
-      "universe": "4. High Risk / Watchlist",
-      "price": 7.9
+      "universe": "5. High Risk / Watchlist",
+      "price": 7.9,
+      "days_in_universe": 1,
+      "entry_price": 7.9,
+      "path": "High Risk / Watchlist"
     },
     "NCR": {
       "score": 31.9,
-      "universe": "4. High Risk / Watchlist",
-      "price": 161.2
+      "universe": "5. High Risk / Watchlist",
+      "price": 161.2,
+      "days_in_universe": 1,
+      "entry_price": 161.2,
+      "path": "High Risk / Watchlist"
     },
     "MECURE": {
       "score": 31.4,
-      "universe": "4. High Risk / Watchlist",
-      "price": 56.2
+      "universe": "5. High Risk / Watchlist",
+      "price": 56.2,
+      "days_in_universe": 1,
+      "entry_price": 56.2,
+      "path": "High Risk / Watchlist"
     },
     "MORISON": {
       "score": 30.8,
-      "universe": "4. High Risk / Watchlist",
-      "price": 10.4
+      "universe": "5. High Risk / Watchlist",
+      "price": 10.4,
+      "days_in_universe": 1,
+      "entry_price": 10.4,
+      "path": "High Risk / Watchlist"
     },
     "ABCTRANS": {
       "score": 29.9,
-      "universe": "4. High Risk / Watchlist",
-      "price": 5.3
+      "universe": "5. High Risk / Watchlist",
+      "price": 5.3,
+      "days_in_universe": 1,
+      "entry_price": 5.3,
+      "path": "High Risk / Watchlist"
     },
     "ACADEMY": {
       "score": 27.3,
-      "universe": "4. High Risk / Watchlist",
-      "price": 3.75
+      "universe": "5. High Risk / Watchlist",
+      "price": 3.75,
+      "days_in_universe": 1,
+      "entry_price": 3.75,
+      "path": "High Risk / Watchlist"
     },
     "PREMPAINTS": {
       "score": 26.8,
       "universe": "2. Momentum Leaders",
-      "price": 30.4
+      "price": 30.4,
+      "days_in_universe": 1,
+      "entry_price": 30.4,
+      "path": "Momentum Leaders"
     },
     "JBERGER": {
       "score": 26.6,
-      "universe": "4. High Risk / Watchlist",
-      "price": 279.8
+      "universe": "5. High Risk / Watchlist",
+      "price": 279.8,
+      "days_in_universe": 1,
+      "entry_price": 279.8,
+      "path": "High Risk / Watchlist"
     },
     "CONOIL": {
       "score": 25.5,
-      "universe": "4. High Risk / Watchlist",
-      "price": 208.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 208.0,
+      "days_in_universe": 1,
+      "entry_price": 208.0,
+      "path": "High Risk / Watchlist"
     },
     "JULI": {
       "score": 23.0,
-      "universe": "4. High Risk / Watchlist",
-      "price": 6.55
+      "universe": "5. High Risk / Watchlist",
+      "price": 6.55,
+      "days_in_universe": 1,
+      "entry_price": 6.55,
+      "path": "High Risk / Watchlist"
     },
     "ENAMELWA": {
       "score": 20.1,
-      "universe": "4. High Risk / Watchlist",
-      "price": 33.0
+      "universe": "5. High Risk / Watchlist",
+      "price": 33.0,
+      "days_in_universe": 1,
+      "entry_price": 33.0,
+      "path": "High Risk / Watchlist"
     },
     "TOTAL": {
       "score": 16.6,
-      "universe": "4. High Risk / Watchlist",
-      "price": 518.4
+      "universe": "5. High Risk / Watchlist",
+      "price": 518.4,
+      "days_in_universe": 1,
+      "entry_price": 518.4,
+      "path": "High Risk / Watchlist"
     }
   }
 }
