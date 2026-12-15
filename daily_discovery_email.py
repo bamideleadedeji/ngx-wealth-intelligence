@@ -1,7 +1,7 @@
 import os
 import smtplib
 from email.message import EmailMessage
-from hidden_gem_engine import build_engine_room_table, compute_ngx_market_health, generate_budget_allocation_plan
+from hidden_gem_engine import build_engine_room_table, compute_ngx_market_health, generate_budget_allocation_plan, summarize_allocation_exposure
 
 def run_daily_discovery():
     budget = 15000.0
@@ -27,15 +27,18 @@ def run_daily_discovery():
     ]
     for _, r in top_disc.iterrows():
         lines.append(
-            f"#{int(r['Discovery_Rank']):<3} {r['Ticker']:<10} | {r['Score_Badge']:<16} | Conv: {r['Conviction_Pct']:>4.1f}% | "
-            f"{r['Opportunity_Age']:<26} | {r['Entry_Reason']}"
+            f"{r['Rec_ID']} | #{int(r['Discovery_Rank']):<3} {r['Ticker']:<10} | {r['Score_Badge']:<14} | R/R: {r['Reward_Risk_Ratio']:<7} | "
+            f"{r['Expected_Horizon']:<28} | {r['Why_Not_Rank_1']}"
         )
 
     lines += ["-" * 86, f"REGIME-ADAPTIVE CAPITAL ALLOCATION PLAN (BUDGET: NGN {budget:,.0f}):"]
     for _, a in alloc_df.iterrows():
         lines.append(
-            f"  {a['Target_Weight_Pct']:>5.1f}% -> {a['Ticker']:<18} | Est Shares: {int(a['Est_Shares']):<6} | Alloc: NGN {a['Allocated_NGN']:>8,.2f} | Limit: {a['Limit_Buy_NGN']} | Stop: {a['Stop_Loss_NGN']}"
+            f"  {a['Target_Weight_Pct']:>5.1f}% -> {a['Ticker']:<18} ({a['Rec_ID']}) | Shares: {int(a['Est_Shares']):<5} | NGN {a['Allocated_NGN']:>8,.2f} | R/R: {a['Reward_Risk_Ratio']}"
         )
+    exp_df = summarize_allocation_exposure(alloc_df)
+    if not exp_df.empty:
+        lines.append("  Resulting Sector Exposure: " + " | ".join(f"{x['Sector']}: {x['Portfolio_Exposure_Pct']:.1f}%" for _, x in exp_df.iterrows()))
 
     body = "\n".join(lines)
     print(body)

@@ -7,6 +7,8 @@ from hidden_gem_engine import (
     build_engine_room_table,
     compute_ngx_market_health,
     generate_budget_allocation_plan,
+    summarize_allocation_exposure,
+    compute_ledger_validation_analytics,
     build_discovery_score_breakdown,
     LEDGER_JSON,
     NGX_ROUND_TRIP_FEE_PCT,
@@ -84,9 +86,9 @@ else:
             sub = sub[sub["Signal"].str.startswith("1.")]
 
         cols = [
-            "Discovery_Rank", "Ticker", "Company", "Sector", "Score_Badge", "Conviction_Pct",
-            "Conviction_Tier", "Opportunity_Age", "Entry_Reason", "Price_NGN", "Limit_Buy_NGN",
-            "Stop_Loss_NGN", "Target_2R_NGN", "Net_Upside_Pct", "Signal"
+            "Rec_ID", "Discovery_Rank", "Ticker", "Sector", "Score_Badge", "Conviction_Pct",
+            "Opportunity_Age", "Expected_Horizon", "Entry_Reason", "Why_Not_Rank_1",
+            "Limit_Buy_NGN", "Stop_Loss_NGN", "Target_2R_NGN", "Reward_Risk_Ratio", "Net_Upside_Pct"
         ]
         st.dataframe(sub[cols], width="stretch")
 
@@ -108,10 +110,11 @@ else:
         sel_tkr = st.selectbox("Inspect 7-Pillar Discovery Score Decomposition for Any NGX Stock", df["Ticker"].tolist(), index=0)
         sel_row = df[df["Ticker"] == sel_tkr].iloc[0]
         a1, a2, a3, a4 = st.columns(4)
-        a1.metric("Discovery Score", sel_row["Score_Badge"], sel_row["Opportunity_Age"])
+        a1.metric("Discovery Score", sel_row["Score_Badge"], f"{sel_row['Rec_ID']} | {sel_row['Opportunity_Age']}")
         a2.metric("Conviction Level", f"{sel_row['Conviction_Pct']}%", sel_row["Conviction_Tier"])
         a3.metric("Fundamental Score", f"{sel_row['Fundamental_Score']:.1f} / 100", sel_row["Fund_Verdict"])
-        a4.metric("Net 2R Upside", f"+{sel_row['Net_Upside_Pct']:.2f}%", f"RVOL: {sel_row['RVOL']:.2f}x")
+        a4.metric("Net 2R Upside", f"+{sel_row['Net_Upside_Pct']:.2f}%", f"R/R: {sel_row['Reward_Risk_Ratio']} | {sel_row['Expected_Horizon']}")
+        st.info(f"Comparative Ranking Audit: {sel_row['Why_Not_Rank_1']}")
         st.dataframe(build_discovery_score_breakdown(sel_row), width="stretch")
 
         c1, c2 = st.columns(2)
@@ -129,7 +132,17 @@ else:
                 width="stretch",
             )
 
-        st.subheader("Forward Recommendation Performance Attribution Ledger (5D / 20D / 60D Validation)")
+        st.subheader("Research Validation Analytics (Empirical Hit Rate & Return by Universe & Score Band)")
+        by_u, by_b = compute_ledger_validation_analytics(LEDGER_JSON)
+        if not by_u.empty:
+            v1, v2 = st.columns(2)
+            with v1:
+                st.caption("Empirical Performance by Dynamic Universe")
+                st.dataframe(by_u, width="stretch")
+            with v2:
+                st.caption("Empirical Performance by Discovery Score Band")
+                st.dataframe(by_b, width="stretch")
+        st.subheader("Forward Recommendation Performance Attribution Ledger (REC-ID Audit Trail)")
         if os.path.exists(LEDGER_JSON):
             with open(LEDGER_JSON, "r", encoding="utf-8") as f:
                 led_df = pd.DataFrame(json.load(f))
@@ -142,8 +155,16 @@ else:
         alloc_df = generate_budget_allocation_plan(df, budget_ngn=float(budget), max_share_price=float(max_px), health=health)
         if not alloc_df.empty:
             st.dataframe(alloc_df, width="stretch")
-            fig_al = px.pie(alloc_df, names="Ticker", values="Allocated_NGN", title=f"Regime-Adjusted Allocation (?{budget:,.0f} | Cash Reserve: {health['recommended_cash_pct']:.0f}%)")
-            st.plotly_chart(fig_al, width="stretch")
+            exp_df = summarize_allocation_exposure(alloc_df)
+            c_al1, c_al2 = st.columns(2)
+            with c_al1:
+                fig_al = px.pie(alloc_df, names="Ticker", values="Allocated_NGN", title=f"Position Allocation (?{budget:,.0f} | Cash: {health['recommended_cash_pct']:.0f}%)")
+                st.plotly_chart(fig_al, width="stretch")
+            with c_al2:
+                st.subheader("Resulting Portfolio Sector & Cash Exposure")
+                st.dataframe(exp_df, width="stretch")
+                fig_ex = px.bar(exp_df, x="Sector", y="Portfolio_Exposure_Pct", title="Portfolio Concentration & Sector Exposure (%)")
+                st.plotly_chart(fig_ex, width="stretch")
 
     elif app_mode == "4. Portfolio Intelligence (Holdings Audit)":
         st.title("Portfolio Intelligence: Holdings Quality, Conviction & Risk Audit")

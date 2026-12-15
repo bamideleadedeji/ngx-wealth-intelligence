@@ -273,8 +273,10 @@ def update_recommendation_ledger(df: pd.DataFrame, ledger_path: str = LEDGER_JSO
         key = (today_key, str(r["Ticker"]))
         if key not in existing_keys:
             records.append({
+                "Rec_ID": str(r.get("Rec_ID", f"REC-{today_key.replace('-', '')}-000")),
                 "Rec_Date": today_key,
                 "Ticker": str(r["Ticker"]),
+                "Expected_Horizon": str(r.get("Expected_Horizon", "")),
                 "Universe": str(r["Dynamic_Universe"]),
                 "Discovery_Score": float(r["Discovery_Score"]),
                 "Conviction_Pct": float(r["Conviction_Pct"]),
@@ -416,6 +418,14 @@ def score_and_partition_nseng(
 
     out = out.sort_values(["Discovery_Score", "Fundamental_Score"], ascending=[False, False]).reset_index(drop=True)
     out["Discovery_Rank"] = np.arange(1, len(out) + 1)
+    date_tag = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y%m%d")
+    out["Rec_ID"] = [f"REC-{date_tag}-{rk:03d}" for rk in out["Discovery_Rank"]]
+
+    # Exact Reward-to-Risk Ratio from Limit_Buy -> Stop_Loss vs. Target_2R
+    risk_per_share = np.maximum(out["Limit_Buy_NGN"] - out["Stop_Loss_NGN"], 1e-4)
+    reward_per_share = np.maximum(out["Target_2R_NGN"] - out["Limit_Buy_NGN"], 0.0)
+    rr_val = np.round(reward_per_share / risk_per_share, 2)
+    out["Reward_Risk_Ratio"] = [f"{r:.1f} : 1" for r in rr_val]
 
     q_rank = out["Discovery_Score"].rank(pct=True, method="first")
     out["Quartile_Tier"] = np.where(
@@ -480,6 +490,44 @@ def score_and_partition_nseng(
             tags.append(f"Overbought RSI {r['RSI14']:.0f}")
         reasons.append(" | ".join(tags) if tags else "Cross-sectional baseline profile")
     out["Entry_Reason"] = reasons
+
+    horizon_map = {
+        "1. Institutional Core": "Core Compounding (6-24 Mos)",
+        "2. Momentum Leaders": "Swing Breakout (5-20 Days)",
+        "3. Emerging Opportunities": "Accumulation Swing (15-45 Days)",
+        "4. Fallen Angels": "Value Recovery (3-9 Mos)",
+        "5. High Risk / Watchlist": "Tactical Monitor Only",
+    }
+    out["Expected_Horizon"] = out["Dynamic_Universe"].map(horizon_map).fillna("Tactical Monitor Only")
+
+    # Comparative "Why Not #1?" Gap Analysis against Rank #1 Leader
+    top1 = out.iloc[0]
+    top1_tkr = str(top1["Ticker"])
+    top1_sc = float(top1["Discovery_Score"])
+    pillar_labels = [
+        ("Pts_Liquidity", "Liquidity"),
+        ("Pts_Momentum", "Momentum"),
+        ("Pts_Fundamentals", "Fundamentals"),
+        ("Pts_RelStrength", "Rel. Strength"),
+        ("Pts_Payoff", "2R Payoff"),
+        ("Pts_VolExpansion", "Volume Surge"),
+        ("Pts_Risk", "Balance-Sheet Risk"),
+    ]
+    why_not = []
+    for idx_r, r in out.iterrows():
+        if idx_r == 0:
+            why_not.append("RANK #1 OVERALL LEADER")
+            continue
+        gap = round(top1_sc - float(r["Discovery_Score"]), 1)
+        diffs = []
+        for col_p, lbl_p in pillar_labels:
+            d_p = float(r[col_p]) - float(top1[col_p])
+            if d_p < -0.5:
+                diffs.append((d_p, f"Lower {lbl_p} ({d_p:+.1f})"))
+        diffs.sort(key=lambda x: x[0])
+        top_gaps = ", ".join(x[1] for x in diffs[:3]) if diffs else "Marginal tie-breaker"
+        why_not.append(f"Trails #{1} {top1_tkr} by {gap:.1f} pts ({top_gaps})")
+    out["Why_Not_Rank_1"] = why_not
 
     overbought = rsi_clean > RSI_OVERBOUGHT_CAP
     budget_ok = (out["Price_NGN"] <= max_share_price) & (out["Shares_For_Budget"] >= 10)
@@ -616,32 +664,82 @@ def generate_budget_allocation_plan(
         est_cost = round(shares * eff_px, 2)
         allocated_cash += est_cost
         rows.append({
+            "Rec_ID": r.get("Rec_ID", ""),
             "Target_Weight_Pct": round(w * 100.0, 1),
             "Ticker": r["Ticker"],
+            "Sector": r.get("Sector", "Other"),
             "Universe": r["Dynamic_Universe"],
+            "Expected_Horizon": r.get("Expected_Horizon", ""),
             "Score_Rating": r["Score_Badge"],
             "Conviction_Pct": r["Conviction_Pct"],
             "Limit_Buy_NGN": r["Limit_Buy_NGN"],
             "Stop_Loss_NGN": r["Stop_Loss_NGN"],
             "Target_2R_NGN": r["Target_2R_NGN"],
+            "Reward_Risk_Ratio": r.get("Reward_Risk_Ratio", "2.0 : 1"),
             "Est_Shares": shares,
             "Allocated_NGN": est_cost,
         })
 
     cash_rem = round(max(0.0, budget_ngn - allocated_cash), 2)
     rows.append({
+        "Rec_ID": "CASH-BUFFER",
         "Target_Weight_Pct": round((cash_rem / budget_ngn) * 100.0, 1),
         "Ticker": "CASH_RESERVE (MMF)",
+        "Sector": "Cash / Money Market",
         "Universe": f"Regime Cash ({h.get('recommended_cash_pct', 20):.0f}% Target)",
+        "Expected_Horizon": "Liquid Dry Powder",
         "Score_Rating": "14.5% Yield",
         "Conviction_Pct": 100.0,
         "Limit_Buy_NGN": 1.0,
         "Stop_Loss_NGN": 1.0,
         "Target_2R_NGN": 1.0,
+        "Reward_Risk_Ratio": "Risk-Free",
         "Est_Shares": int(cash_rem),
         "Allocated_NGN": cash_rem,
     })
     return pd.DataFrame(rows)
+
+def summarize_allocation_exposure(alloc_df: pd.DataFrame) -> pd.DataFrame:
+    """Summarizes resulting Sector & Cash Reserve concentration from the recommended capital allocation."""
+    if alloc_df.empty or "Sector" not in alloc_df.columns:
+        return pd.DataFrame()
+    total_ngn = max(float(alloc_df["Allocated_NGN"].sum()), 1e-6)
+    exp = alloc_df.groupby("Sector", as_index=False)["Allocated_NGN"].sum()
+    exp["Portfolio_Exposure_Pct"] = np.round((exp["Allocated_NGN"] / total_ngn) * 100.0, 1)
+    return exp.sort_values("Portfolio_Exposure_Pct", ascending=False).reset_index(drop=True)
+
+def compute_ledger_validation_analytics(ledger_path: str = LEDGER_JSON) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Aggregates empirical recommendation outcomes by Dynamic Universe and Discovery Score Band."""
+    if not os.path.exists(ledger_path):
+        return pd.DataFrame(), pd.DataFrame()
+    try:
+        with open(ledger_path, "r", encoding="utf-8") as f:
+            led = pd.DataFrame(json.load(f))
+    except Exception:
+        return pd.DataFrame(), pd.DataFrame()
+    if led.empty:
+        return pd.DataFrame(), pd.DataFrame()
+
+    led["Score_Band"] = np.where(
+        led["Discovery_Score"] >= 80.0, "80-100 (Elite A/AA/AAA)",
+        np.where(led["Discovery_Score"] >= 70.0, "70-79.9 (Strong BBB)", "<70 (Watch BB/Spec)"),
+    )
+    led["Positive_Hit"] = (led["Cum_Return_Pct"].fillna(0.0) > 0).astype(float)
+
+    by_univ = led.groupby("Universe", as_index=False).agg(
+        Total_Recs=("Ticker", "count"),
+        Avg_Score=("Discovery_Score", "mean"),
+        Avg_Cum_Return_Pct=("Cum_Return_Pct", "mean"),
+        Win_Rate_Pct=("Positive_Hit", lambda s: s.mean() * 100.0),
+    ).round(2)
+
+    by_band = led.groupby("Score_Band", as_index=False).agg(
+        Total_Recs=("Ticker", "count"),
+        Avg_Conviction_Pct=("Conviction_Pct", "mean"),
+        Avg_Cum_Return_Pct=("Cum_Return_Pct", "mean"),
+        Win_Rate_Pct=("Positive_Hit", lambda s: s.mean() * 100.0),
+    ).round(2)
+    return by_univ, by_band
 
 def build_engine_room_table(
     budget_ngn: float = 15000.0,
